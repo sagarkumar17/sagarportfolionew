@@ -11,7 +11,7 @@ export type CoverRect = {
   top: number;
 };
 
-export const PLATE_NATIVE = { width: 1024, height: 576 } as const;
+export const PLATE_NATIVE = { width: 1024, height: 571 } as const;
 
 /** Default object-position — show city + keep Sagar/Whisky in frame. */
 export const PLATE_OBJECT_POSITION = { x: 42, y: 70 } as const;

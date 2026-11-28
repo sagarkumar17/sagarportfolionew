@@ -1,8 +1,9 @@
 /**
  * Hero landmark locations — verified from sagarkumar.work / LinkedIn / content.ts.
  *
- * Anchors are % of the NATIVE plate image (1024×576), NOT the viewport.
- * Day and night masters have different geometry (edge corr ≈ 0.17) → dual maps.
+ * Anchors are % of the NATIVE plate image (1024×571), NOT the viewport.
+ * Day/night share a matched composition but keep dual maps for small offsets.
+ * Building map follows the user-marked guide (MIT / Infosys / Jio / PayU / Plux).
  * Pin tip (heartbeat center) sits at the chosen image point after cover mapping.
  */
 
@@ -71,11 +72,9 @@ export function anchorFor(
 }
 
 /**
- * Building map (image % of 1024×576 masters):
- *
- * Day — palace dome; left glass campus; mid campus tower; right glass HQ;
- *       lower-right complex; ledge beside Sagar.
- * Night — same roles, separately surveyed (geometry does not match day).
+ * Building map from user-marked guide on the new 1024×571 masters:
+ * MIT = left palace · Infosys = left glass campus · Jio = center glass tower ·
+ * PayU = right glass HQ · Plux = lower-right traditional · Me = ledge.
  */
 export const HERO_LOCATIONS: HeroLocation[] = [
   {
@@ -88,12 +87,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
       "MIT Pune — the academic start of the journey into how things work, and how people use them.",
     logoSrc: "",
     logoAlt: "MIT Pune",
-    // Palace lower terrace — keeps chip clear of the left headline
-    day: { x: 20.0, y: 48.0 },
-    night: { x: 18.0, y: 50.0 },
+    // Left palace / institutional dome
+    day: { x: 20.0, y: 44.0 },
+    night: { x: 21.0, y: 43.0 },
     depth: 2,
-    focus: camTowardPoint(20, 46, 1.24),
-    hoverFocus: camTowardPoint(20, 46, 1.14),
+    focus: camTowardPoint(20, 42, 1.24),
+    hoverFocus: camTowardPoint(20, 42, 1.14),
     kind: "education",
     initial: "MIT",
   },
@@ -108,13 +107,13 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/plux.png",
     logoAlt: "Plux Studio",
     href: "https://pluxstudio.in/",
-    // Lower-right architectural complex — clear of left intro copy
-    day: { x: 78.5, y: 63.5 },
-    night: { x: 76.0, y: 68.0 },
+    // Lower-right traditional complex near Charminar — clear of intro
+    day: { x: 74.0, y: 68.0 },
+    night: { x: 68.0, y: 70.0 },
     depth: 2,
     accent: true,
-    focus: camTowardPoint(78.5, 60, 1.26),
-    hoverFocus: camTowardPoint(78.5, 60, 1.16),
+    focus: camTowardPoint(74, 64, 1.26),
+    hoverFocus: camTowardPoint(74, 64, 1.16),
     kind: "studio",
     gallery: ["/assets/about/plux-home.png"],
   },
@@ -129,12 +128,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/jio.svg",
     logoAlt: "Jio",
     href: "/work/jio-ai-chat",
-    // Day: bright mid campus glass facade · Night: lit tower in campus cluster
-    day: { x: 54.5, y: 24.0 },
-    night: { x: 42.0, y: 25.5 },
+    // Center / center-right glass tower (user-marked)
+    day: { x: 56.0, y: 38.0 },
+    night: { x: 54.0, y: 41.0 },
     depth: 3,
-    focus: camTowardPoint(54.5, 24, 1.28),
-    hoverFocus: camTowardPoint(54.5, 24, 1.18),
+    focus: camTowardPoint(56, 36, 1.28),
+    hoverFocus: camTowardPoint(56, 36, 1.18),
     kind: "employment",
     metrics: [
       { value: "2.6 → 4.2", label: "CSAT" },
@@ -157,12 +156,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/payu.png",
     logoAlt: "PayU",
     href: "/work/payu-super-app",
-    // Day/Night: distinct right glass HQ roof (not lake / not trees)
-    day: { x: 63.0, y: 26.5 },
-    night: { x: 61.5, y: 29.0 },
+    // Glass HQ right of Jio (user-marked)
+    day: { x: 65.0, y: 37.0 },
+    night: { x: 63.0, y: 40.0 },
     depth: 2,
-    focus: camTowardPoint(63, 26.5, 1.28),
-    hoverFocus: camTowardPoint(63, 26.5, 1.18),
+    focus: camTowardPoint(65, 35, 1.28),
+    hoverFocus: camTowardPoint(65, 35, 1.18),
     kind: "employment",
     metrics: [{ value: "+25%", label: "Merchant retention" }],
     gallery: [
@@ -181,13 +180,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/infosys.svg",
     logoAlt: "Infosys",
     href: "/work",
-    // Day: left glass campus facade — NOT lake/trees
-    // Night: upper warm-lit campus block — NOT lake
-    day: { x: 45.0, y: 27.0 },
-    night: { x: 37.5, y: 28.0 },
+    // Left glass campus — NOT the lake (user-marked)
+    day: { x: 36.0, y: 40.0 },
+    night: { x: 37.0, y: 40.0 },
     depth: 2,
-    focus: camTowardPoint(45, 27, 1.26),
-    hoverFocus: camTowardPoint(45, 27, 1.16),
+    focus: camTowardPoint(36, 38, 1.26),
+    hoverFocus: camTowardPoint(36, 38, 1.16),
     kind: "employment",
     metrics: [
       { value: "+30%", label: "Engagement" },
@@ -206,11 +204,11 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "",
     logoAlt: "Sagar Kumar",
     href: "/about",
-    day: { x: 16.0, y: 74.0 },
-    night: { x: 14.0, y: 72.0 },
+    day: { x: 17.0, y: 72.0 },
+    night: { x: 18.0, y: 68.0 },
     depth: 1,
-    focus: camTowardPoint(16, 70, 1.22),
-    hoverFocus: camTowardPoint(16, 70, 1.12),
+    focus: camTowardPoint(17, 68, 1.22),
+    hoverFocus: camTowardPoint(17, 68, 1.12),
     kind: "self",
     initial: "SK",
   },
