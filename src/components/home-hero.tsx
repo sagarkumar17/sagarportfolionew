@@ -8,12 +8,22 @@ import { HeroOpenCursor } from "@/components/hero-open-cursor";
 import { HeroLocationPanel } from "@/components/hero-location-panel";
 import { useTheme } from "@/components/theme-provider";
 import { site } from "@/lib/site";
-import type { HeroLocation } from "@/lib/hero-locations";
+import {
+  anchorFor,
+  camTowardPoint,
+  type HeroLocation,
+} from "@/lib/hero-locations";
 import {
   HERO,
   prefersReducedMotion,
   waitForPageReady,
 } from "@/lib/hero-motion";
+import {
+  PLATE_NATIVE,
+  PLATE_OBJECT_POSITION,
+  computeCoverRect,
+  type CoverRect,
+} from "@/lib/plate-overlay";
 import { cn } from "@/lib/cn";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,11 +41,11 @@ type HomeHeroProps = {
 const PLATE_FRAME = "absolute inset-0 h-full w-full max-w-none";
 
 /**
- * Crisp cover — bias toward bottom-left so Sagar + Whisky stay in frame
- * on desktop and narrow viewports (object-position, not scale transforms).
+ * Crisp cover — balanced object-position so the cityscape reads in full
+ * while Sagar + Whisky stay in frame (no stretch, no extra CSS scale).
  */
 const PLATE_IMG =
-  "hero-plate-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[18%_100%]";
+  "hero-plate-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[42%_70%]";
 
 /** Local repo masters — Sagar + Whisky are baked into the plates. */
 const PLATE_DAY = "/assets/hero/day-master.jpg";
@@ -70,6 +80,19 @@ export function HomeHero({
   const [focused, setFocused] = useState<HeroLocation | null>(null);
   const [hovered, setHovered] = useState<HeroLocation | null>(null);
   const [platesReady, setPlatesReady] = useState(false);
+  const [coverRect, setCoverRect] = useState<CoverRect | null>(null);
+  const plateFrameRef = useRef<HTMLDivElement>(null);
+
+  const themeKey = isNight ? "night" : "day";
+
+  const camForLocation = useCallback(
+    (location: HeroLocation, mode: "hover" | "focus") => {
+      const point = anchorFor(location, themeKey);
+      const scale = mode === "focus" ? 1.26 : 1.16;
+      return camTowardPoint(point.x, point.y, scale);
+    },
+    [themeKey],
+  );
 
   /** Preload day+night plates so theme crossfade never waits on network. */
   useEffect(() => {
@@ -92,6 +115,35 @@ export function HomeHero({
     });
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  /** Keep marker overlay locked to the object-cover crop of the native plate. */
+  useEffect(() => {
+    const frame = plateFrameRef.current;
+    if (!frame) return;
+
+    const update = () => {
+      const { width, height } = frame.getBoundingClientRect();
+      setCoverRect(
+        computeCoverRect(
+          width,
+          height,
+          PLATE_NATIVE.width,
+          PLATE_NATIVE.height,
+          PLATE_OBJECT_POSITION.x,
+          PLATE_OBJECT_POSITION.y,
+        ),
+      );
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(frame);
+    window.addEventListener("orientationchange", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("orientationchange", update);
     };
   }, []);
 
@@ -193,11 +245,11 @@ export function HomeHero({
     // If still hovering a pin, keep that hover zoom; else restore overview
     const still = hoveredLocRef.current;
     if (hoveredRef.current && still) {
-      tweenCam(still.hoverFocus, 0.55);
+      tweenCam(camForLocation(still, "hover"), 0.55);
     } else {
       restoreOverviewCam(0.85);
     }
-  }, [restoreOverviewCam, tweenCam]);
+  }, [camForLocation, restoreOverviewCam, tweenCam]);
 
   const openFocus = useCallback(
     (location: HeroLocation) => {
@@ -213,9 +265,9 @@ export function HomeHero({
       gsap.to(typeEl, { opacity: 0, y: -24, duration: reduced ? 0 : 0.35 });
       if (cueEl) gsap.to(cueEl, { opacity: 0, duration: reduced ? 0 : 0.25 });
 
-      tweenCam(location.focus, reduced ? 0 : 0.9);
+      tweenCam(camForLocation(location, "focus"), reduced ? 0 : 0.9);
     },
-    [tweenCam],
+    [camForLocation, tweenCam],
   );
 
   const handleHover = useCallback(
@@ -236,7 +288,7 @@ export function HomeHero({
         return;
       }
 
-      tweenCam(location.hoverFocus, reduced ? 0 : 0.65);
+      tweenCam(camForLocation(location, "hover"), reduced ? 0 : 0.65);
       if (typeEl) {
         gsap.to(typeEl, {
           opacity: 0.35,
@@ -247,7 +299,7 @@ export function HomeHero({
         gsap.to(cueEl, { opacity: 0.25, duration: reduced ? 0 : 0.25 });
       }
     },
-    [restoreOverviewCam, tweenCam],
+    [camForLocation, restoreOverviewCam, tweenCam],
   );
 
   useEffect(() => {
@@ -423,14 +475,18 @@ export function HomeHero({
         >
           {/* Plate frame: BG images + markers share one coordinate box (stationary) */}
           <div ref={bgLayerRef} className="absolute inset-0" data-hero-bg-layer>
-            <div className={PLATE_FRAME} data-hero-plate-frame>
+            <div
+              ref={plateFrameRef}
+              className={PLATE_FRAME}
+              data-hero-plate-frame
+            >
               {/* Day stays fully opaque underneath — night fades on top (no layout/src swap). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={PLATE_DAY}
                 alt=""
-                width={1024}
-                height={576}
+                width={PLATE_NATIVE.width}
+                height={PLATE_NATIVE.height}
                 decoding="async"
                 fetchPriority="high"
                 className={cn(PLATE_IMG, "opacity-100")}
@@ -441,8 +497,8 @@ export function HomeHero({
               <img
                 src={PLATE_NIGHT}
                 alt=""
-                width={1024}
-                height={576}
+                width={PLATE_NATIVE.width}
+                height={PLATE_NATIVE.height}
                 decoding="async"
                 fetchPriority="high"
                 className={cn(
@@ -454,13 +510,31 @@ export function HomeHero({
                 data-hero-plate="night"
               />
 
-              <HeroPins
-                className="z-40"
-                activeId={focused?.id ?? null}
-                hoveredId={hovered?.id ?? null}
-                onSelect={openFocus}
-                onHover={handleHover}
-              />
+              {/* Markers share the rendered cover rect of the native plate */}
+              <div
+                className="pointer-events-none absolute z-40"
+                data-hero-marker-overlay
+                style={
+                  coverRect
+                    ? {
+                        left: coverRect.left,
+                        top: coverRect.top,
+                        width: coverRect.width,
+                        height: coverRect.height,
+                      }
+                    : { inset: 0 }
+                }
+              >
+                <div className="pointer-events-auto absolute inset-0">
+                  <HeroPins
+                    theme={themeKey}
+                    activeId={focused?.id ?? null}
+                    hoveredId={hovered?.id ?? null}
+                    onSelect={openFocus}
+                    onHover={handleHover}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 

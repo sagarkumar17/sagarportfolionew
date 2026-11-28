@@ -7,6 +7,8 @@ type CompanyMarkerProps = {
   location: HeroLocation;
   active?: boolean;
   dimmed?: boolean;
+  /** Nudge chip only — stem + heartbeat stay on the building anchor */
+  chipOffsetX?: number;
   className?: string;
 };
 
@@ -19,6 +21,7 @@ export function CompanyMarker({
   location,
   active = false,
   dimmed = false,
+  chipOffsetX = 0,
   className,
 }: CompanyMarkerProps) {
   const isPlux = location.id === "plux";
@@ -33,6 +36,14 @@ export function CompanyMarker({
       data-active={active ? "1" : "0"}
       data-dimmed={dimmed ? "1" : "0"}
     >
+      <span
+        className="flex flex-col items-center"
+        style={
+          chipOffsetX
+            ? { transform: `translateX(${chipOffsetX}px)` }
+            : undefined
+        }
+      >
       <span
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full border bg-black/50 py-1 pl-1 pr-1.5 shadow-[0_10px_28px_rgb(0_0_0_/0.35)] backdrop-blur-md transition-[background-color,border-color,box-shadow,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]",
@@ -74,13 +85,14 @@ export function CompanyMarker({
       {/* Fixed stem — never changes height (prevents chip jump) */}
       <span
         className={cn(
-          "h-5 w-px bg-white/55 transition-opacity duration-300",
-          dimmed ? "opacity-30" : "opacity-90",
+          "mt-0.5 h-6 w-px bg-white/75 transition-opacity duration-300",
+          dimmed ? "opacity-30" : "opacity-100",
         )}
         aria-hidden
       />
+      </span>
 
-      {/* Heartbeat: dot + rings share the same center */}
+      {/* Heartbeat: dot + rings share the same center (building anchor) */}
       <span
         className="company-marker-heartbeat relative block h-2.5 w-2.5 shrink-0"
         aria-hidden
