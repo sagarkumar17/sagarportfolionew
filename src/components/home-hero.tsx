@@ -24,9 +24,16 @@ type HomeHeroProps = {
   replayKey?: number;
 };
 
+/** Shared plate frame — markers + day/night images share this box. */
+const PLATE_FRAME =
+  "absolute inset-[-3%] h-[106%] w-[106%] max-w-none";
+
+const PLATE_IMG =
+  "pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]";
+
 /**
  * James-system hero: dual day/night Indian plates, FG character parallax,
- * markers, focus zoom + left panel. Artwork is original Sagar + Whisky.
+ * hover zoom + click panel. Markers share the plate coordinate system.
  */
 export function HomeHero({
   demo = false,
@@ -43,122 +50,169 @@ export function HomeHero({
   const typeRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLParagraphElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
-  const focusTweenRef = useRef<gsap.core.Tween | null>(null);
+  const camTweenRef = useRef<gsap.core.Tween | null>(null);
   const scrollProgressRef = useRef(0);
   const focusedRef = useRef(false);
+  const hoveredRef = useRef(false);
+  const hoveredLocRef = useRef<HeroLocation | null>(null);
   const parallaxRef = useRef({ x: 0, y: 0 });
 
   const [focused, setFocused] = useState<HeroLocation | null>(null);
-  const [cursorHot, setCursorHot] = useState(false);
+  const [hovered, setHovered] = useState<HeroLocation | null>(null);
 
-  const applyCamFromScroll = useCallback((p: number) => {
-    const cam = camRef.current;
-    const typeEl = typeRef.current;
-    const cueEl = cueRef.current;
-    const root = rootRef.current;
-    if (!cam || !typeEl || focusedRef.current) return;
-    const pins = Array.from(
-      root?.querySelectorAll<HTMLElement>("[data-hero-pin]") ?? [],
-    );
-    const s = 1 + (HERO.flyScale - 1) * p;
-    gsap.set(cam, {
-      scale: s,
-      xPercent: HERO.flyX * p,
-      yPercent: HERO.flyY * p,
-      force3D: true,
-    });
-    gsap.set(typeEl, { opacity: Math.max(0, 1 - p * 1.45), y: -48 * p });
-    gsap.set(pins, { opacity: Math.max(0, 1 - p * 1.6), y: -24 * p });
-    if (cueEl) gsap.set(cueEl, { opacity: Math.max(0, 1 - p * 2.2) });
-    root?.classList.toggle("is-flying", p > 0.06 && p < 0.94);
-  }, []);
-
-  const closeFocus = useCallback(() => {
-    const cam = camRef.current;
-    const typeEl = typeRef.current;
-    const cueEl = cueRef.current;
-    const root = rootRef.current;
-    if (!cam) return;
-
-    focusedRef.current = false;
-    setFocused(null);
-    document.documentElement.classList.remove("hero-modal-open");
-    focusTweenRef.current?.kill();
-
-    const reduced = prefersReducedMotion();
-    const p = scrollProgressRef.current;
-    const pins = Array.from(
-      root?.querySelectorAll<HTMLElement>("[data-hero-pin]") ?? [],
-    );
-
-    if (reduced) {
-      applyCamFromScroll(p);
-      gsap.set(typeEl, { opacity: Math.max(0, 1 - p * 1.45), y: -48 * p });
-      gsap.set(pins, { clearProps: "opacity,y" });
-      if (cueEl) gsap.set(cueEl, { opacity: Math.max(0, 1 - p * 2.2) });
-      return;
-    }
-
-    focusTweenRef.current = gsap.to(cam, {
-      scale: 1 + (HERO.flyScale - 1) * p,
-      xPercent: HERO.flyX * p,
-      yPercent: HERO.flyY * p,
-      duration: 0.85,
-      ease: "power3.inOut",
-      onComplete: () => {
-        applyCamFromScroll(p);
-        gsap.to(typeEl, {
-          opacity: Math.max(0, 1 - p * 1.45),
-          y: -48 * p,
-          duration: 0.35,
-        });
-        gsap.to(pins, { opacity: Math.max(0, 1 - p * 1.6), y: 0, duration: 0.35 });
-        if (cueEl) {
-          gsap.to(cueEl, {
-            opacity: Math.max(0, 1 - p * 2.2),
-            duration: 0.35,
-          });
-        }
-      },
-    });
-  }, [applyCamFromScroll]);
-
-  const openFocus = useCallback(
-    (location: HeroLocation) => {
+  const tweenCam = useCallback(
+    (
+      target: { scale: number; x: number; y: number },
+      duration: number,
+    ) => {
       const cam = camRef.current;
-      const typeEl = typeRef.current;
-      const cueEl = cueRef.current;
-      const root = rootRef.current;
-      if (!cam || !typeEl) return;
-
-      focusedRef.current = true;
-      setFocused(location);
-      document.documentElement.classList.add("hero-modal-open");
-      focusTweenRef.current?.kill();
-
-      const pins = Array.from(
-        root?.querySelectorAll<HTMLElement>("[data-hero-pin]") ?? [],
-      );
+      if (!cam) return;
+      camTweenRef.current?.kill();
       const reduced = prefersReducedMotion();
-
-      gsap.to(typeEl, { opacity: 0, y: -24, duration: reduced ? 0 : 0.35 });
-      if (cueEl) gsap.to(cueEl, { opacity: 0, duration: reduced ? 0 : 0.25 });
-      gsap.to(pins, {
-        opacity: (i, el) =>
-          (el as HTMLElement).dataset.heroPinId === location.id ? 1 : 0.2,
-        duration: reduced ? 0 : 0.35,
-      });
-
-      focusTweenRef.current = gsap.to(cam, {
-        scale: location.focus.scale,
-        xPercent: location.focus.x,
-        yPercent: location.focus.y,
-        duration: reduced ? 0 : 0.95,
+      if (reduced || duration <= 0) {
+        gsap.set(cam, {
+          scale: target.scale,
+          xPercent: target.x,
+          yPercent: target.y,
+          force3D: true,
+        });
+        return;
+      }
+      camTweenRef.current = gsap.to(cam, {
+        scale: target.scale,
+        xPercent: target.x,
+        yPercent: target.y,
+        duration,
         ease: "power3.inOut",
         force3D: true,
       });
     },
     [],
+  );
+
+  const scrollCamTarget = useCallback((p: number) => {
+    return {
+      scale: 1 + (HERO.flyScale - 1) * p,
+      x: HERO.flyX * p,
+      y: HERO.flyY * p,
+    };
+  }, []);
+
+  const applyCamFromScroll = useCallback(
+    (p: number) => {
+      const cam = camRef.current;
+      const typeEl = typeRef.current;
+      const cueEl = cueRef.current;
+      const root = rootRef.current;
+      if (!cam || !typeEl || focusedRef.current || hoveredRef.current) return;
+      const pins = Array.from(
+        root?.querySelectorAll<HTMLElement>("[data-hero-pin]") ?? [],
+      );
+      const t = scrollCamTarget(p);
+      gsap.set(cam, {
+        scale: t.scale,
+        xPercent: t.x,
+        yPercent: t.y,
+        force3D: true,
+      });
+      gsap.set(typeEl, { opacity: Math.max(0, 1 - p * 1.45), y: -48 * p });
+      // Opacity only — never set x/y/transform on pins (breaks plate anchors)
+      gsap.set(pins, { opacity: Math.max(0, 1 - p * 1.6) });
+      if (cueEl) gsap.set(cueEl, { opacity: Math.max(0, 1 - p * 2.2) });
+      root?.classList.toggle("is-flying", p > 0.06 && p < 0.94);
+    },
+    [scrollCamTarget],
+  );
+
+  const restoreOverviewCam = useCallback(
+    (duration = 0.75) => {
+      const p = scrollProgressRef.current;
+      tweenCam(scrollCamTarget(p), duration);
+      const typeEl = typeRef.current;
+      const cueEl = cueRef.current;
+      const root = rootRef.current;
+      const pins = Array.from(
+        root?.querySelectorAll<HTMLElement>("[data-hero-pin]") ?? [],
+      );
+      const reduced = prefersReducedMotion();
+      gsap.to(typeEl, {
+        opacity: Math.max(0, 1 - p * 1.45),
+        y: -48 * p,
+        duration: reduced ? 0 : 0.35,
+      });
+      gsap.to(pins, { opacity: Math.max(0, 1 - p * 1.6), duration: reduced ? 0 : 0.35 });
+      if (cueEl) {
+        gsap.to(cueEl, {
+          opacity: Math.max(0, 1 - p * 2.2),
+          duration: reduced ? 0 : 0.35,
+        });
+      }
+    },
+    [scrollCamTarget, tweenCam],
+  );
+
+  const closeFocus = useCallback(() => {
+    focusedRef.current = false;
+    setFocused(null);
+    document.documentElement.classList.remove("hero-modal-open");
+    // If still hovering a pin, keep that hover zoom; else restore overview
+    const still = hoveredLocRef.current;
+    if (hoveredRef.current && still) {
+      tweenCam(still.hoverFocus, 0.55);
+    } else {
+      restoreOverviewCam(0.85);
+    }
+  }, [restoreOverviewCam, tweenCam]);
+
+  const openFocus = useCallback(
+    (location: HeroLocation) => {
+      const typeEl = typeRef.current;
+      const cueEl = cueRef.current;
+      if (!typeEl) return;
+
+      focusedRef.current = true;
+      setFocused(location);
+      document.documentElement.classList.add("hero-modal-open");
+
+      const reduced = prefersReducedMotion();
+      gsap.to(typeEl, { opacity: 0, y: -24, duration: reduced ? 0 : 0.35 });
+      if (cueEl) gsap.to(cueEl, { opacity: 0, duration: reduced ? 0 : 0.25 });
+
+      tweenCam(location.focus, reduced ? 0 : 0.9);
+    },
+    [tweenCam],
+  );
+
+  const handleHover = useCallback(
+    (location: HeroLocation | null) => {
+      setHovered(location);
+      hoveredRef.current = !!location;
+      hoveredLocRef.current = location;
+
+      // Click-locked modal owns the camera — hover must not reset it
+      if (focusedRef.current) return;
+
+      const reduced = prefersReducedMotion();
+      const typeEl = typeRef.current;
+      const cueEl = cueRef.current;
+
+      if (!location) {
+        restoreOverviewCam(reduced ? 0 : 0.7);
+        return;
+      }
+
+      tweenCam(location.hoverFocus, reduced ? 0 : 0.65);
+      if (typeEl) {
+        gsap.to(typeEl, {
+          opacity: 0.35,
+          duration: reduced ? 0 : 0.3,
+        });
+      }
+      if (cueEl) {
+        gsap.to(cueEl, { opacity: 0.25, duration: reduced ? 0 : 0.25 });
+      }
+    },
+    [restoreOverviewCam, tweenCam],
   );
 
   useEffect(() => {
@@ -169,7 +223,7 @@ export function HomeHero({
     return () => window.removeEventListener("keydown", onKey);
   }, [closeFocus]);
 
-  /** Subtle mouse parallax — translate only, no scale/blur on character. */
+  /** Subtle mouse parallax — off while hovering/focused so markers stay glued. */
   useEffect(() => {
     const stage = stageRef.current;
     const bg = bgParallaxRef.current;
@@ -178,18 +232,29 @@ export function HomeHero({
     if (prefersReducedMotion()) return;
 
     let raf = 0;
-    const maxBg = 10;
-    const maxFg = 16;
+    const maxBg = 8;
+    const maxFg = 14;
 
     const apply = () => {
       raf = 0;
+      if (focusedRef.current || hoveredRef.current) return;
       const { x, y } = parallaxRef.current;
       gsap.set(bg, { x: x * maxBg, y: y * maxBg, force3D: true });
       gsap.set(fg, { x: x * maxFg, y: y * maxFg, force3D: true });
     };
 
+    const resetParallax = () => {
+      parallaxRef.current = { x: 0, y: 0 };
+      gsap.to([bg, fg], { x: 0, y: 0, duration: 0.45, ease: "power2.out" });
+    };
+
     const onMove = (e: PointerEvent) => {
-      if (focusedRef.current) return;
+      if (focusedRef.current || hoveredRef.current) {
+        if (parallaxRef.current.x !== 0 || parallaxRef.current.y !== 0) {
+          resetParallax();
+        }
+        return;
+      }
       const rect = stage.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -200,10 +265,7 @@ export function HomeHero({
       if (!raf) raf = requestAnimationFrame(apply);
     };
 
-    const onLeave = () => {
-      parallaxRef.current = { x: 0, y: 0 };
-      gsap.to([bg, fg], { x: 0, y: 0, duration: 0.6, ease: "power2.out" });
-    };
+    const onLeave = () => resetParallax();
 
     stage.addEventListener("pointermove", onMove, { passive: true });
     stage.addEventListener("pointerleave", onLeave);
@@ -240,7 +302,7 @@ export function HomeHero({
         const len = accent.getTotalLength?.() ?? 120;
         gsap.set(accent, { strokeDasharray: len, strokeDashoffset: 0 });
       }
-      gsap.set(pins, { opacity: 1, y: 0 });
+      gsap.set(pins, { opacity: 1 });
       if (cueEl) gsap.set(cueEl, { opacity: 1, y: 0 });
       root.dataset.heroState = "ready";
     };
@@ -262,7 +324,7 @@ export function HomeHero({
           opacity: 1,
         });
       }
-      gsap.set(pins, { opacity: 0, y: 18 });
+      gsap.set(pins, { opacity: 0 });
       if (cueEl) gsap.set(cueEl, { opacity: 0, y: 10 });
 
       enterTl = gsap.timeline({
@@ -291,7 +353,6 @@ export function HomeHero({
         pins,
         {
           opacity: 1,
-          y: 0,
           duration: HERO.pinReveal,
           stagger: HERO.pinStagger,
         },
@@ -317,7 +378,9 @@ export function HomeHero({
         scrub: 0.75,
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
-          if (!focusedRef.current) applyCamFromScroll(self.progress);
+          if (!focusedRef.current && !hoveredRef.current) {
+            applyCamFromScroll(self.progress);
+          }
         },
       });
     };
@@ -340,12 +403,11 @@ export function HomeHero({
       cancelled = true;
       enterTl?.kill();
       scrollTriggerRef.current?.kill();
-      focusTweenRef.current?.kill();
+      camTweenRef.current?.kill();
     };
   }, [demo, replayKey, applyCamFromScroll]);
 
-  const plateClass =
-    "pointer-events-none absolute inset-[-4%] h-[108%] w-[108%] max-w-none object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]";
+  const cursorHot = !!hovered && !focused;
 
   return (
     <section
@@ -362,7 +424,7 @@ export function HomeHero({
         className,
       )}
     >
-      <HeroOpenCursor active={cursorHot && !focused} />
+      <HeroOpenCursor active={cursorHot} />
 
       <div
         ref={stageRef}
@@ -373,77 +435,85 @@ export function HomeHero({
       >
         <div
           ref={camRef}
-          className={cn(
-            "absolute inset-0 z-10 origin-[50%_72%] will-change-transform",
-            focused && "pointer-events-none",
-          )}
+          className="absolute inset-0 z-10 origin-[50%_58%] will-change-transform"
           data-hero-cam
         >
-          {/* Background plate (character inpainted out) */}
+          {/* Plate frame: BG images + markers share one coordinate box */}
           <div
             ref={bgParallaxRef}
             className="absolute inset-0 will-change-transform"
             data-hero-bg-parallax
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/hero/plate-day-bg.jpg"
-              alt=""
-              width={3840}
-              height={2160}
-              decoding="async"
-              fetchPriority="high"
-              className={cn(plateClass, isNight ? "opacity-0" : "opacity-100")}
-              draggable={false}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/hero/plate-night-bg.jpg"
-              alt=""
-              width={3840}
-              height={2160}
-              decoding="async"
-              fetchPriority="high"
-              className={cn(plateClass, isNight ? "opacity-100" : "opacity-0")}
-              draggable={false}
-            />
+            <div className={PLATE_FRAME} data-hero-plate-frame>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/hero/plate-day-bg.jpg"
+                alt=""
+                width={3840}
+                height={2160}
+                decoding="async"
+                fetchPriority="high"
+                className={cn(PLATE_IMG, isNight ? "opacity-0" : "opacity-100")}
+                draggable={false}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/hero/plate-night-bg.jpg"
+                alt=""
+                width={3840}
+                height={2160}
+                decoding="async"
+                fetchPriority="high"
+                className={cn(PLATE_IMG, isNight ? "opacity-100" : "opacity-0")}
+                draggable={false}
+              />
+
+              <HeroPins
+                className="z-40"
+                activeId={focused?.id ?? null}
+                hoveredId={hovered?.id ?? null}
+                onSelect={openFocus}
+                onHover={handleHover}
+              />
+            </div>
           </div>
 
-          {/* Independent Sagar + Whisky FG — translate parallax only */}
+          {/* Independent Sagar + Whisky FG — same plate frame geometry */}
           <div
             ref={fgParallaxRef}
             className="pointer-events-none absolute inset-0 z-[15] will-change-transform"
             data-hero-fg-parallax
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/hero/character-fg.png"
-              alt=""
-              width={3840}
-              height={2160}
-              decoding="async"
-              className={cn(
-                "pointer-events-none absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]",
-                isNight ? "opacity-0" : "opacity-100",
-              )}
-              draggable={false}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/hero/character-fg-night.png"
-              alt=""
-              width={3840}
-              height={2160}
-              decoding="async"
-              className={cn(
-                "pointer-events-none absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]",
-                isNight ? "opacity-100" : "opacity-0",
-              )}
-              draggable={false}
-            />
+            <div className={PLATE_FRAME}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/hero/character-fg.png"
+                alt=""
+                width={3840}
+                height={2160}
+                decoding="async"
+                className={cn(
+                  PLATE_IMG,
+                  isNight ? "opacity-0" : "opacity-100",
+                )}
+                draggable={false}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/hero/character-fg-night.png"
+                alt=""
+                width={3840}
+                height={2160}
+                decoding="async"
+                className={cn(
+                  PLATE_IMG,
+                  isNight ? "opacity-100" : "opacity-0",
+                )}
+                draggable={false}
+              />
+            </div>
           </div>
 
-          {/* Subtle env layers — birds / ambient shimmer */}
           <div
             aria-hidden
             className="hero-birds pointer-events-none absolute inset-0 z-20 opacity-70"
@@ -456,15 +526,7 @@ export function HomeHero({
             aria-hidden
             className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/40 via-transparent to-black/15"
           />
-
-          <HeroPins
-            activeId={focused?.id ?? null}
-            onSelect={openFocus}
-            onHoverChange={setCursorHot}
-          />
         </div>
-
-        {/* Pins stay interactive via cam until focused; panel sits above */}
 
         <div
           ref={typeRef}
@@ -490,7 +552,6 @@ export function HomeHero({
                 data-hero-strike
               >
                 trust
-                {/* James-system sun blotch + hand-drawn SVG stroke across the word */}
                 <span
                   aria-hidden
                   className="hero-strike-sun pointer-events-none absolute inset-[0.08em_-0.04em_0.02em_-0.06em] -z-10"
@@ -522,7 +583,7 @@ export function HomeHero({
           </p>
           <p className="sr-only">
             {site.name} — Lead product designer and founder of Plux Studio.
-            Explore landmarks: Plux, Jio, PayU, Infosys, SADAD. Companion dog
+            Explore landmarks: Plux Studio, Jio, PayU, Infosys. Companion dog
             Whisky appears in the scene.
           </p>
         </div>

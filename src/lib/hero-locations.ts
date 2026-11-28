@@ -1,20 +1,12 @@
 /**
  * Hero landmark locations — verified from sagarkumar.work / LinkedIn / content.ts.
- * SADAD is a client engagement (testimonial), not employment — no invented dates.
- * Coordinates tuned for Indian V4 day/night plates (Pune · Bengaluru · Hyderabad).
+ * Coordinates are percent of the plate frame (same box as the day/night images).
+ * Pin tip (heartbeat center) sits at (x, y).
  */
 
 export type HeroMetric = {
   value: string;
   label: string;
-};
-
-export type HeroHighlight = {
-  /** Percent of plate width/height */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 };
 
 export type HeroLocation = {
@@ -28,20 +20,40 @@ export type HeroLocation = {
   logoSrc: string;
   logoAlt: string;
   href?: string;
-  /** Percent coords on the plate (0–100) — pin tip */
+  /** Percent of plate frame — heartbeat anchor */
   x: number;
   y: number;
   depth: 1 | 2 | 3;
   accent?: boolean;
-  /** Camera focus target (relative to plate center) */
+  /** Camera focus for click (stronger) */
   focus: { scale: number; x: number; y: number };
-  /** Soft architectural highlight while hovered / focused */
-  highlight?: HeroHighlight;
+  /** Milder camera focus for hover */
+  hoverFocus: { scale: number; x: number; y: number };
   metrics?: HeroMetric[];
   gallery?: string[];
   kind: "employment" | "studio" | "client" | "self";
   initial?: string;
 };
+
+/**
+ * Compute cam x/y percent so a plate point stays optically stable while scaling.
+ * Origin matches CSS transform-origin on the cam layer (50% 58%).
+ */
+export function camTowardPoint(
+  x: number,
+  y: number,
+  scale: number,
+  originX = 50,
+  originY = 58,
+): { scale: number; x: number; y: number } {
+  // Translate so the building stays framed while the cam scales.
+  const k = 1.2;
+  return {
+    scale,
+    x: (originX - x) * (scale - 1) * k,
+    y: (originY - y) * (scale - 1) * k * 0.9,
+  };
+}
 
 export const HERO_LOCATIONS: HeroLocation[] = [
   {
@@ -55,12 +67,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/plux.png",
     logoAlt: "Plux Studio",
     href: "https://pluxstudio.in/",
-    x: 24,
-    y: 46,
+    x: 23,
+    y: 47,
     depth: 2,
     accent: true,
-    focus: { scale: 1.75, x: 16, y: 6 },
-    highlight: { x: 14, y: 28, w: 22, h: 34 },
+    focus: camTowardPoint(23, 42, 1.72),
+    hoverFocus: camTowardPoint(23, 42, 1.22),
     kind: "studio",
     gallery: ["/assets/about/plux-home.png"],
   },
@@ -75,11 +87,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/jio.svg",
     logoAlt: "Jio",
     href: "/work/jio-ai-chat",
-    x: 44,
-    y: 30,
+    // Left glass campus tower
+    x: 42.5,
+    y: 29,
     depth: 3,
-    focus: { scale: 1.95, x: -4, y: 10 },
-    highlight: { x: 36, y: 16, w: 14, h: 28 },
+    focus: camTowardPoint(42.5, 24, 1.9),
+    hoverFocus: camTowardPoint(42.5, 24, 1.26),
     kind: "employment",
     metrics: [
       { value: "2.6 → 4.2", label: "CSAT" },
@@ -102,11 +115,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/payu.png",
     logoAlt: "PayU",
     href: "/work/payu-super-app",
-    x: 54,
-    y: 32,
+    // Adjacent glass tower (right of Jio)
+    x: 50.5,
+    y: 27.5,
     depth: 2,
-    focus: { scale: 1.9, x: -12, y: 8 },
-    highlight: { x: 48, y: 18, w: 12, h: 26 },
+    focus: camTowardPoint(50.5, 23, 1.85),
+    hoverFocus: camTowardPoint(50.5, 23, 1.24),
     kind: "employment",
     metrics: [{ value: "+25%", label: "Merchant retention" }],
     gallery: [
@@ -125,11 +139,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/infosys.svg",
     logoAlt: "Infosys",
     href: "/work",
-    x: 72,
-    y: 34,
+    // Wider campus / HITEC glass mass mid-right (not Charminar tip)
+    x: 59.5,
+    y: 35,
     depth: 2,
-    focus: { scale: 1.85, x: -28, y: 6 },
-    highlight: { x: 64, y: 18, w: 16, h: 30 },
+    focus: camTowardPoint(59.5, 30, 1.82),
+    hoverFocus: camTowardPoint(59.5, 30, 1.24),
     kind: "employment",
     metrics: [
       { value: "+30%", label: "Engagement" },
@@ -138,38 +153,21 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     ],
   },
   {
-    id: "sadad",
-    label: "SADAD",
-    years: "Client",
-    role: "Design collaboration · via Plux",
-    headline: "Payments experience for SADAD Payments, Qatar",
-    summary:
-      "Client engagement through Plux Studio. Public testimonial from Osama Almaliki (SADAD Payments, Qatar) — exact project dates are not published, so years are not invented here.",
-    logoSrc: "/assets/logos/sadad.png",
-    logoAlt: "SADAD",
-    href: "/contact",
-    x: 84,
-    y: 44,
-    depth: 1,
-    focus: { scale: 1.8, x: -36, y: 2 },
-    highlight: { x: 74, y: 28, w: 18, h: 32 },
-    kind: "client",
-  },
-  {
     id: "me",
     label: "Me",
-    years: "Bengaluru",
+    years: "Hyderabad",
     role: "Lead product designer",
     headline: "hey, I'm Sagar — with Whisky",
     summary:
-      "Independent product designer and founder of Plux Studio. Based in Bengaluru. Exploring select collaborations after Jio Platforms (Jan 2023 — Jul 2026).",
+      "Independent product designer and founder of Plux Studio. Based in Hyderabad. Exploring select collaborations after Jio Platforms (Jan 2023 — Jul 2026).",
     logoSrc: "",
     logoAlt: "Sagar Kumar",
     href: "/about",
-    x: 15,
-    y: 78,
+    x: 20,
+    y: 74,
     depth: 1,
-    focus: { scale: 1.45, x: 20, y: -10 },
+    focus: camTowardPoint(20, 70, 1.42),
+    hoverFocus: camTowardPoint(20, 70, 1.14),
     kind: "self",
     initial: "SK",
   },
