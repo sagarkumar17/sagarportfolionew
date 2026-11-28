@@ -93,6 +93,26 @@
   font-optical-sizing: auto;
 }
 
+/* Cinematic day→night plate crossfade (opacity only, GPU-friendly) */
+.hero-plate-img {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  /* Prefer crisp downsamping of 3840×2160 sources */
+  image-rendering: auto;
+  -ms-interpolation-mode: bicubic;
+}
+
+.hero-plate-fade {
+  transition: opacity 1.5s ease-in-out;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-plate-fade {
+    transition-duration: 0.01ms;
+  }
+}
+
 /* Company marker heartbeat — soft expanding rings */
 @keyframes company-heartbeat {
   0% {

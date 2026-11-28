@@ -8,12 +8,15 @@ export const HERO = {
   metaReveal: 0.55,
   pinReveal: 0.7,
   pinStagger: 0.08,
-  /** Fly-in scroll track end */
+  /** Fly-in scroll track end (type/pins fade only — camera stays fixed) */
   scrollEnd: "+=180%",
-  /** Camera scale/translate at end of fly-in */
-  flyScale: 1.35,
-  flyY: 12,
-  flyX: -4,
+  /**
+   * Default / scroll camera — cinematic fixed composition.
+   * Zoom only via company marker hover/click (see hero-locations).
+   */
+  flyScale: 1,
+  flyY: 0,
+  flyX: 0,
 } as const;
 
 export function prefersReducedMotion(): boolean {

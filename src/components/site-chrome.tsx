@@ -74,8 +74,13 @@ export function SiteChrome() {
         <button
           type="button"
           onClick={() => {
-            go();
+            // Theme first — plates stay dual-mounted; preload only avoids hitch, never blocks.
             setMode(isDark ? "light" : "dark");
+            try {
+              go();
+            } catch {
+              /* ignore SFX errors */
+            }
           }}
           className={cn(
             "pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-2 type-small font-medium shadow-[0_8px_24px_rgb(0_0_0_/0.22)] backdrop-blur-xl transition-[opacity,background-color,border-color] duration-300",

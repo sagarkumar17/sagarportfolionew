@@ -24,16 +24,26 @@ type HomeHeroProps = {
   replayKey?: number;
 };
 
-/** Shared plate frame — markers + day/night images share this box. */
-const PLATE_FRAME =
-  "absolute inset-[-3%] h-[106%] w-[106%] max-w-none";
+/**
+ * Shared plate frame — markers + day/night images share this box.
+ * Near 1:1 viewport cover (no artificial 106% upscale that softens the plate).
+ */
+const PLATE_FRAME = "absolute inset-0 h-full w-full max-w-none";
 
+/** Base plate img — crisp cover; opacity crossfade only via .hero-plate-fade */
 const PLATE_IMG =
-  "pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]";
+  "hero-plate-img pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom";
+
+const PLATE_ASSETS = [
+  "/assets/hero/plate-day-bg.jpg",
+  "/assets/hero/plate-night-bg.jpg",
+  "/assets/hero/character-fg.png",
+  "/assets/hero/character-fg-night.png",
+] as const;
 
 /**
- * James-system hero: dual day/night Indian plates, FG character parallax,
- * hover zoom + click panel. Markers share the plate coordinate system.
+ * James-system hero: dual day/night Indian plates, fixed cinematic camera,
+ * marker hover/click zoom + left panel. No cursor-following parallax.
  */
 export function HomeHero({
   demo = false,
@@ -45,8 +55,8 @@ export function HomeHero({
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const camRef = useRef<HTMLDivElement>(null);
-  const bgParallaxRef = useRef<HTMLDivElement>(null);
-  const fgParallaxRef = useRef<HTMLDivElement>(null);
+  const bgLayerRef = useRef<HTMLDivElement>(null);
+  const fgLayerRef = useRef<HTMLDivElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLParagraphElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
@@ -55,10 +65,34 @@ export function HomeHero({
   const focusedRef = useRef(false);
   const hoveredRef = useRef(false);
   const hoveredLocRef = useRef<HeroLocation | null>(null);
-  const parallaxRef = useRef({ x: 0, y: 0 });
 
   const [focused, setFocused] = useState<HeroLocation | null>(null);
   const [hovered, setHovered] = useState<HeroLocation | null>(null);
+  const [platesReady, setPlatesReady] = useState(false);
+
+  /** Preload day+night plates so theme crossfade never waits on network. */
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all(
+      PLATE_ASSETS.map(
+        (src) =>
+          new Promise<void>((resolve) => {
+            const img = new window.Image();
+            img.decoding = "async";
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+            img.src = src;
+          }),
+      ),
+    ).then(() => {
+      if (cancelled) return;
+      setPlatesReady(true);
+      document.documentElement.dataset.heroPlatesReady = "1";
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const tweenCam = useCallback(
     (
@@ -223,59 +257,6 @@ export function HomeHero({
     return () => window.removeEventListener("keydown", onKey);
   }, [closeFocus]);
 
-  /** Subtle mouse parallax — off while hovering/focused so markers stay glued. */
-  useEffect(() => {
-    const stage = stageRef.current;
-    const bg = bgParallaxRef.current;
-    const fg = fgParallaxRef.current;
-    if (!stage || !bg || !fg) return;
-    if (prefersReducedMotion()) return;
-
-    let raf = 0;
-    const maxBg = 8;
-    const maxFg = 14;
-
-    const apply = () => {
-      raf = 0;
-      if (focusedRef.current || hoveredRef.current) return;
-      const { x, y } = parallaxRef.current;
-      gsap.set(bg, { x: x * maxBg, y: y * maxBg, force3D: true });
-      gsap.set(fg, { x: x * maxFg, y: y * maxFg, force3D: true });
-    };
-
-    const resetParallax = () => {
-      parallaxRef.current = { x: 0, y: 0 };
-      gsap.to([bg, fg], { x: 0, y: 0, duration: 0.45, ease: "power2.out" });
-    };
-
-    const onMove = (e: PointerEvent) => {
-      if (focusedRef.current || hoveredRef.current) {
-        if (parallaxRef.current.x !== 0 || parallaxRef.current.y !== 0) {
-          resetParallax();
-        }
-        return;
-      }
-      const rect = stage.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      parallaxRef.current = {
-        x: Math.max(-1, Math.min(1, nx)),
-        y: Math.max(-1, Math.min(1, ny)),
-      };
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-
-    const onLeave = () => resetParallax();
-
-    stage.addEventListener("pointermove", onMove, { passive: true });
-    stage.addEventListener("pointerleave", onLeave);
-    return () => {
-      stage.removeEventListener("pointermove", onMove);
-      stage.removeEventListener("pointerleave", onLeave);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [replayKey]);
-
   useEffect(() => {
     const root = rootRef.current;
     const stage = stageRef.current;
@@ -417,6 +398,7 @@ export function HomeHero({
       data-hero-state="enter"
       data-hero-theme={isNight ? "night" : "day"}
       data-hero-focused={focused ? "1" : "0"}
+      data-hero-plates-ready={platesReady ? "1" : "0"}
       aria-label="Introduction"
       className={cn(
         "hero-stage relative isolate",
@@ -438,13 +420,10 @@ export function HomeHero({
           className="absolute inset-0 z-10 origin-[50%_58%] will-change-transform"
           data-hero-cam
         >
-          {/* Plate frame: BG images + markers share one coordinate box */}
-          <div
-            ref={bgParallaxRef}
-            className="absolute inset-0 will-change-transform"
-            data-hero-bg-parallax
-          >
+          {/* Plate frame: BG images + markers share one coordinate box (stationary) */}
+          <div ref={bgLayerRef} className="absolute inset-0" data-hero-bg-layer>
             <div className={PLATE_FRAME} data-hero-plate-frame>
+              {/* Day stays fully opaque underneath — night fades on top (no layout/src swap). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/hero/plate-day-bg.jpg"
@@ -453,8 +432,9 @@ export function HomeHero({
                 height={2160}
                 decoding="async"
                 fetchPriority="high"
-                className={cn(PLATE_IMG, isNight ? "opacity-0" : "opacity-100")}
+                className={cn(PLATE_IMG, "opacity-100")}
                 draggable={false}
+                data-hero-plate="day"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -464,8 +444,13 @@ export function HomeHero({
                 height={2160}
                 decoding="async"
                 fetchPriority="high"
-                className={cn(PLATE_IMG, isNight ? "opacity-100" : "opacity-0")}
+                className={cn(
+                  PLATE_IMG,
+                  "hero-plate-fade z-[1]",
+                  isNight ? "opacity-100" : "opacity-0",
+                )}
                 draggable={false}
+                data-hero-plate="night"
               />
 
               <HeroPins
@@ -478,11 +463,11 @@ export function HomeHero({
             </div>
           </div>
 
-          {/* Independent Sagar + Whisky FG — same plate frame geometry */}
+          {/* Sagar + Whisky FG — same plate frame, stationary with BG */}
           <div
-            ref={fgParallaxRef}
-            className="pointer-events-none absolute inset-0 z-[15] will-change-transform"
-            data-hero-fg-parallax
+            ref={fgLayerRef}
+            className="pointer-events-none absolute inset-0 z-[15]"
+            data-hero-fg-layer
           >
             <div className={PLATE_FRAME}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -492,11 +477,9 @@ export function HomeHero({
                 width={3840}
                 height={2160}
                 decoding="async"
-                className={cn(
-                  PLATE_IMG,
-                  isNight ? "opacity-0" : "opacity-100",
-                )}
+                className={cn(PLATE_IMG, "opacity-100")}
                 draggable={false}
+                data-hero-fg="day"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -507,9 +490,11 @@ export function HomeHero({
                 decoding="async"
                 className={cn(
                   PLATE_IMG,
+                  "hero-plate-fade z-[1]",
                   isNight ? "opacity-100" : "opacity-0",
                 )}
                 draggable={false}
+                data-hero-fg="night"
               />
             </div>
           </div>
