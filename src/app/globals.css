@@ -1,22 +1,75 @@
 @import "tailwindcss";
 
-/* ─── Light (default) — Maël Blanc surfaces + Plux accent ─── */
+/*
+  Design tokens — see DESIGN_SYSTEM.md
+  Day / Night page surfaces + theme-invariant modal tokens.
+*/
 :root {
-  --surface-primary: #efefef;
+  /* Surfaces */
+  --surface-primary: #f3f4f6;
   --surface-secondary: #ffffff;
-  --surface-inverse: #111111;
-  --surface-inverse-hover: #333333;
-  --text-primary: #111111;
-  --text-secondary: #8a8a8a;
+  --surface-inverse: #17243a;
+  --surface-inverse-hover: #243552;
+  --text-primary: #17243a;
+  --text-secondary: #64748b;
   --text-inverse: #ffffff;
   --accent: #dc1618;
   --accent-foreground: #ffffff;
-  --border-default: #d4d4d4;
-  --border-strong: #111111;
+  --border-default: #e5e7eb;
+  --border-strong: #17243a;
   --static-white: #ffffff;
   --static-black: #111111;
 
-  /* Aliases used across existing markup */
+  /* Hero / chrome */
+  --hero-strike: #ffa726;
+  --chip-glass: rgb(15 23 42 / 0.72);
+  --nav-glass: rgb(246 235 224 / 0.78);
+  --nav-glass-border: rgb(232 223 210 / 0.9);
+  --nav-dock-text: rgb(58 69 86 / 0.88);
+  --nav-dock-text-active: #17243a;
+
+  /* Modal — pure white in BOTH themes */
+  --modal-bg: #ffffff;
+  --modal-text: #17243a;
+  --modal-text-secondary: #64748b;
+  --modal-border: #e5e7eb;
+  --modal-metric: #f3f4f6;
+  --modal-cta: #17243a;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation / blur */
+  --shadow-dock: 0 16px 48px rgb(60 40 20 / 0.28);
+  --shadow-modal: 0 28px 80px rgb(23 36 58 / 0.22);
+  --blur-glass: 24px;
+
+  /* Motion */
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-theme: 1.5s;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: ease-in-out;
+
+  /* Layout */
+  --container-max: 72rem;
+
+  /* Aliases */
   --background: var(--surface-secondary);
   --foreground: var(--text-primary);
   --ink: var(--text-primary);
@@ -28,21 +81,35 @@
   --ground-strong: var(--border-default);
 }
 
-/* ─── Dark ─── */
 .dark {
-  --surface-primary: #0f0f0e;
-  --surface-secondary: #1a1917;
-  --surface-inverse: #f0ede6;
-  --surface-inverse-hover: #faf8f4;
-  --text-primary: #f0ede6;
-  --text-secondary: #8f8a82;
-  --text-inverse: #0f0f0e;
+  --surface-primary: #0b1220;
+  --surface-secondary: #0f172a;
+  --surface-inverse: #ffffff;
+  --surface-inverse-hover: #f8fafc;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-inverse: #0b1220;
   --accent: #dc1618;
   --accent-foreground: #ffffff;
-  --border-default: rgb(240 237 230 / 0.14);
-  --border-strong: #f0ede6;
+  --border-default: rgb(148 163 184 / 0.18);
+  --border-strong: #ffffff;
   --static-white: #ffffff;
   --static-black: #111111;
+
+  --nav-glass: rgb(18 24 32 / 0.72);
+  --nav-glass-border: rgb(255 255 255 / 0.15);
+  --nav-dock-text: rgb(255 255 255 / 0.78);
+  --nav-dock-text-active: #17243a;
+  --chip-glass: rgb(15 23 42 / 0.78);
+  --shadow-dock: 0 16px 48px rgb(0 0 0 / 0.45);
+
+  /* Modal stays pure white */
+  --modal-bg: #ffffff;
+  --modal-text: #17243a;
+  --modal-text-secondary: #64748b;
+  --modal-border: #e5e7eb;
+  --modal-metric: #f3f4f6;
+  --modal-cta: #17243a;
 
   --background: var(--surface-secondary);
   --foreground: var(--text-primary);
@@ -56,8 +123,8 @@
 }
 
 @theme inline {
-  --breakpoint-tablet: 50.625rem; /* 810px — Maël Blanc tablet */
-  --breakpoint-desktop: 75rem; /* 1200px — Maël Blanc desktop */
+  --breakpoint-tablet: 50.625rem;
+  --breakpoint-desktop: 75rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-ink: var(--ink);
@@ -80,13 +147,168 @@
   --color-border-strong: var(--border-strong);
   --color-static-white: var(--static-white);
   --color-static-black: var(--static-black);
+  --color-modal-bg: var(--modal-bg);
+  --color-modal-text: var(--modal-text);
+  --color-modal-text-secondary: var(--modal-text-secondary);
+  --color-modal-border: var(--modal-border);
+  --color-modal-metric: var(--modal-metric);
+  --color-modal-cta: var(--modal-cta);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  --hero-strike: #ffa726;
 }
+.font-display {
+  font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+/* Cinematic day→night plate crossfade (opacity only, GPU-friendly) */
+.hero-plate-img {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  /* Prefer crisp downsamping of 3840×2160 sources */
+  image-rendering: auto;
+  -ms-interpolation-mode: bicubic;
+}
+
+.hero-plate-fade {
+  transition: opacity 1.5s ease-in-out;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-plate-fade {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* Company marker heartbeat — soft expanding rings */
+@keyframes company-heartbeat {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.company-marker-ring {
+  animation: company-heartbeat 2.2s ease-out infinite;
+}
+
+.company-marker-ring--late {
+  animation-delay: 1.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-marker-ring,
+  .company-marker-ring--late {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* James-style strike sun blotch behind highlighted word */
+.hero-strike-sun {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M7 33C18 12 58 8 108 9c42 1 78-2 87 14 5 11-4 24-35 27-40 4-100 5-137 1C6 49 1 43 7 33z' fill='%23FFD23F'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  opacity: 0.95;
+}
+
+@keyframes hero-scroll-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 0.45;
+  }
+}
+
+.hero-scroll-dot {
+  animation: hero-scroll-dot 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-dot {
+    animation: none;
+  }
+}
+
+/* Lightweight bird silhouettes drifting across the plate */
+.hero-birds::before,
+.hero-birds::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  width: 7px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(15 23 42 / 0.35);
+  box-shadow:
+    18px -6px 0 -1px rgb(15 23 42 / 0.28),
+    34px 4px 0 -1.5px rgb(15 23 42 / 0.22),
+    52px -2px 0 -1px rgb(15 23 42 / 0.2);
+  animation: hero-birds-drift 42s linear infinite;
+}
+
+.hero-birds::after {
+  top: 28%;
+  left: 40%;
+  opacity: 0.7;
+  animation-duration: 56s;
+  animation-direction: reverse;
+}
+
+@keyframes hero-birds-drift {
+  from {
+    transform: translateX(-12vw);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+.dark .hero-birds::before,
+.dark .hero-birds::after {
+  background: rgb(248 250 252 / 0.35);
+  box-shadow:
+    18px -6px 0 -1px rgb(248 250 252 / 0.28),
+    34px 4px 0 -1.5px rgb(248 250 252 / 0.22),
+    52px -2px 0 -1px rgb(248 250 252 / 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-birds::before,
+  .hero-birds::after {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
 
 html {
   scroll-behavior: auto;
+}
+
+html.hero-modal-open {
+  overflow: hidden;
+}
+
+html.hero-modal-open body {
+  overflow: hidden;
+  touch-action: none;
 }
 
 body {
@@ -130,11 +352,12 @@ body {
   Fluid clamps keep hierarchy strong between breakpoints.
 */
 .type-display {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 0.98;
-  font-size: clamp(3rem, 9.5vw, 7.5rem); /* 48 → 120 */
+  font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
   font-optical-sizing: auto;
 }
 
@@ -190,7 +413,7 @@ body {
 /* Exact tablet / desktop locks (Maël breakpoints) */
 @media (min-width: 810px) and (max-width: 1199px) {
   .type-display {
-    font-size: 72px;
+    font-size: 3.5rem; /* Unbounded display */
   }
   .type-h2 {
     font-size: 42px;
@@ -208,7 +431,7 @@ body {
 
 @media (min-width: 1200px) {
   .type-display {
-    font-size: 120px;
+    font-size: 4.5rem;
   }
   .type-h2 {
     font-size: 64px;
@@ -224,10 +447,11 @@ body {
   }
 }
 
-/* Legacy display helper → Inter weight 600 */
+/* Display helper → Unbounded 900 (James H1 face, OFL) */
 .font-display {
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
+  font-weight: 900;
   letter-spacing: -0.045em;
 }
 
@@ -337,6 +561,32 @@ html[data-preloader="active"] {
   overflow: hidden;
 }
 
+/* ─── Motion · Home hero (James-system fidelity) ─── */
+/* Plate/cam always visible — only type/pins hide before enter */
+[data-home-hero][data-hero-state="enter"] [data-hero-line],
+[data-home-hero][data-hero-state="enter"] [data-hero-pin],
+[data-home-hero][data-hero-state="enter"] [data-hero-hint] {
+  opacity: 0;
+}
+
+.hero-stage [data-hero-cam] {
+  /* Guarantee painted field even before img paints */
+  background: #1c1814;
+}
+
+.hero-pin {
+  /* Maël: lift via translate only — never scale on hover */
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-pin:hover {
+  transform: translateY(-7px);
+}
+
+[data-home-hero].is-flying [data-hero-pin] {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -352,5 +602,273 @@ html[data-preloader="active"] {
 
   html[data-preloader="active"] {
     overflow: auto;
+  }
+
+  [data-home-hero] [data-hero-line],
+  [data-home-hero] [data-hero-pin],
+  [data-home-hero] [data-hero-hint] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-pin:hover {
+    transform: none;
+  }
+}
+
+/* ─── Journey paper vignette ───────────────────────────────────────── */
+.journey-section {
+  --journey-paper: #f7efe4;
+  --journey-ink: #17243a;
+  --journey-muted: #6b7280;
+  --journey-note-yellow: #ffe8a3;
+  --journey-note-pink: #ffd6e0;
+  --journey-note-blue: #d7ecff;
+  isolation: isolate;
+}
+
+.journey-paper {
+  background:
+    radial-gradient(120% 80% at 10% 0%, rgb(255 248 235 / 0.9), transparent 55%),
+    radial-gradient(90% 70% at 90% 100%, rgb(236 220 200 / 0.55), transparent 50%),
+    var(--journey-paper);
+  color: var(--journey-ink);
+}
+
+.dark .journey-section {
+  /* Keep paper vignette warm in both themes — scrapbook is intentional */
+  --journey-paper: #f7efe4;
+}
+
+.journey-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--journey-muted);
+}
+
+.journey-headline {
+  font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.55rem, 3.4vw, 2.55rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  color: var(--journey-ink);
+}
+
+.journey-hl {
+  position: relative;
+  display: inline;
+  white-space: nowrap;
+}
+
+.journey-hl__mark {
+  position: absolute;
+  inset: 0.12em -0.12em -0.08em;
+  z-index: 0;
+  border-radius: 0.35em;
+  opacity: 0.88;
+  transform: rotate(-0.6deg) scaleX(0.96);
+  transform-origin: left center;
+}
+
+.journey-hl--amber .journey-hl__mark {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    #ffe08a 8%,
+    #ffd23f 55%,
+    #ffe08a 92%,
+    transparent 100%
+  );
+}
+
+.journey-hl--coral .journey-hl__mark {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    #ffc4b0 10%,
+    #ff9b7a 50%,
+    #ffc4b0 90%,
+    transparent 100%
+  );
+}
+
+.journey-hl--mint .journey-hl__mark {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    #c8f0d8 10%,
+    #8fdfb2 52%,
+    #c8f0d8 90%,
+    transparent 100%
+  );
+}
+
+.journey-section[data-inview="1"] .journey-hl__mark {
+  animation: journey-hl-paint 0.85s var(--ease-out) both;
+}
+
+.journey-section[data-inview="1"] .journey-hl--coral .journey-hl__mark {
+  animation-delay: 120ms;
+}
+
+.journey-section[data-inview="1"] .journey-hl--mint .journey-hl__mark {
+  animation-delay: 240ms;
+}
+
+@keyframes journey-hl-paint {
+  from {
+    transform: rotate(-0.6deg) scaleX(0.15);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotate(-0.6deg) scaleX(0.96);
+    opacity: 0.88;
+  }
+}
+
+.journey-copy {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-out),
+    transform 0.7s var(--ease-out);
+}
+
+.journey-section[data-inview="1"] .journey-copy {
+  opacity: 1;
+  transform: none;
+}
+
+.journey-drag-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-style: italic;
+  font-weight: 500;
+  color: #5b6472;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.6s var(--ease-out) 0.15s,
+    transform 0.6s var(--ease-out) 0.15s;
+}
+
+.journey-section[data-inview="1"] .journey-drag-hint {
+  opacity: 1;
+  transform: none;
+}
+
+.journey-drag-hint__arrow {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.journey-board {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s var(--ease-out) 0.12s,
+    transform 0.7s var(--ease-out) 0.12s;
+}
+
+.journey-section[data-inview="1"] .journey-board {
+  opacity: 1;
+  transform: none;
+}
+
+.journey-note {
+  position: absolute;
+  width: min(15.5rem, 86%);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  border-radius: 0.35rem;
+  padding: 1.05rem 1.1rem 1.15rem;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.55) inset,
+    0 14px 28px rgb(60 40 20 / 0.16),
+    0 2px 6px rgb(60 40 20 / 0.1);
+  transition: box-shadow 0.2s var(--ease-out);
+}
+
+.journey-note:focus-visible {
+  outline: 2px solid #dc1618;
+  outline-offset: 3px;
+}
+
+.journey-note--dragging,
+.journey-note:active {
+  cursor: grabbing;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.55) inset,
+    0 22px 40px rgb(60 40 20 / 0.24),
+    0 4px 10px rgb(60 40 20 / 0.14);
+}
+
+.journey-note--yellow {
+  background: var(--journey-note-yellow);
+}
+
+.journey-note--pink {
+  background: var(--journey-note-pink);
+}
+
+.journey-note--blue {
+  background: var(--journey-note-blue);
+}
+
+.journey-note__kicker {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgb(31 42 55 / 0.72);
+}
+
+.journey-note__title {
+  margin-top: 0.35rem;
+  font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #1f2a37;
+}
+
+.journey-note__body {
+  margin-top: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: rgb(31 42 55 / 0.82);
+}
+
+.journey-note__footer {
+  margin-top: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(31 42 55 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-copy,
+  .journey-board,
+  .journey-drag-hint,
+  .journey-hl__mark {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

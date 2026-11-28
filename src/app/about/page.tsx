@@ -60,12 +60,14 @@ export default function AboutPage() {
       <Section label="Experience">
         <h2 className="type-h2 text-text-primary">Experience</h2>
         <p className="type-body mt-4 max-w-2xl text-text-secondary">
-          Independent since 2026 through Plux Studio. Prior product work across
-          Jio, PayU, Infosys, and earlier studios.
+          Employment history across Infosys, PayU, and Jio. Plux Studio is an
+          independent practice — listed separately below.
         </p>
 
         <ol className="mt-12 divide-y divide-border-default border-y border-border-default">
-          {experience.map((job) => {
+          {experience
+            .filter((job) => job.org !== "Plux Studio")
+            .map((job) => {
             const inner = (
               <>
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -73,12 +75,6 @@ export default function AboutPage() {
                     {job.period}
                     {job.location ? ` · ${job.location}` : null}
                   </p>
-                  {job.href ? (
-                    <span className="inline-flex items-center gap-1 type-small text-text-secondary group-hover:text-accent">
-                      pluxstudio.in
-                      <ArrowUpRight size={14} strokeWidth={1.5} />
-                    </span>
-                  ) : null}
                 </div>
                 <h3 className="type-h3 mt-3 text-text-primary transition-colors group-hover:text-accent">
                   {job.org}
@@ -92,22 +88,27 @@ export default function AboutPage() {
 
             return (
               <li key={`${job.org}-${job.period}`} className="py-10">
-                {job.href ? (
-                  <a
-                    href={job.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group block"
-                  >
-                    {inner}
-                  </a>
-                ) : (
-                  <div>{inner}</div>
-                )}
+                <div>{inner}</div>
               </li>
             );
           })}
         </ol>
+
+        <div className="mt-12 rounded-[var(--radius-lg)] border border-border-default bg-surface-primary p-6 tablet:p-8">
+          <p className="type-label text-accent">Independent studio</p>
+          <h3 className="type-h2 mt-2 text-text-primary">Plux Studio</h3>
+          <p className="type-small mt-1 text-text-secondary">
+            Founder · Design Director · 2020 — Present
+          </p>
+          <p className="type-body mt-4 max-w-2xl text-text-secondary">
+            Boutique product design studio — not an employment stop. Editorial
+            taste, systems that scale, and high-craft experiences for ambitious
+            teams.
+          </p>
+          <TextLink href={site.pluxUrl} external className="mt-6 inline-flex">
+            pluxstudio.in →
+          </TextLink>
+        </div>
       </Section>
 
       <Section soft>
