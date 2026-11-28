@@ -30,13 +30,19 @@ type HomeHeroProps = {
  */
 const PLATE_FRAME = "absolute inset-0 h-full w-full max-w-none";
 
-/** Base plate img — crisp cover; opacity crossfade only via .hero-plate-fade */
+/**
+ * Crisp cover — bias toward bottom-left so Sagar + Whisky stay in frame
+ * on desktop and narrow viewports (object-position, not scale transforms).
+ */
 const PLATE_IMG =
-  "hero-plate-img pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom";
+  "hero-plate-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[18%_100%]";
+
+const PLATE_DAY = "/assets/hero/day-master.png";
+const PLATE_NIGHT = "/assets/hero/night-master.png";
 
 const PLATE_ASSETS = [
-  "/assets/hero/plate-day-bg.jpg",
-  "/assets/hero/plate-night-bg.jpg",
+  PLATE_DAY,
+  PLATE_NIGHT,
   "/assets/hero/character-fg.png",
   "/assets/hero/character-fg-night.png",
 ] as const;
@@ -426,7 +432,7 @@ export function HomeHero({
               {/* Day stays fully opaque underneath — night fades on top (no layout/src swap). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/hero/plate-day-bg.jpg"
+                src={PLATE_DAY}
                 alt=""
                 width={3840}
                 height={2160}
@@ -438,7 +444,7 @@ export function HomeHero({
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/hero/plate-night-bg.jpg"
+                src={PLATE_NIGHT}
                 alt=""
                 width={3840}
                 height={2160}
