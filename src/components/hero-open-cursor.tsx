@@ -34,7 +34,7 @@ export function HeroOpenCursor({ active }: { active: boolean }) {
       aria-hidden
       data-hero-open-cursor
       className={cn(
-        "pointer-events-none fixed left-0 top-0 z-[80] flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-black/55 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_8px_28px_rgb(0_0_0_/0.45)] backdrop-blur-md transition-[opacity,transform] duration-200",
+        "pointer-events-none fixed left-0 top-0 z-[80] flex h-[4.25rem] w-[4.25rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-[#13233A]/88 text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_10px_30px_rgb(0_0_0_/0.4)] backdrop-blur-md transition-[opacity,transform] duration-200 will-change-transform",
         active && visible ? "opacity-100 scale-100" : "opacity-0 scale-75",
       )}
     >

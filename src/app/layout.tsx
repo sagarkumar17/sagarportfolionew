@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Nunito } from "next/font/google";
+import { Inter, Unbounded } from "next/font/google";
 import { Preloader } from "@/components/ui/preloader";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
@@ -10,8 +10,9 @@ import { site } from "@/lib/site";
 import "./globals.css";
 
 /*
-  Body: Inter (Maël). Hero display: Nunito (heavy rounded) for James-system fidelity.
-  Chrome: dock + top-right cluster + SFX (SiteChrome).
+  Body: Inter (Maël).
+  Hero display: Unbounded 900 — same primary face as jameschugh.com (OFL / Google Fonts).
+  Evidence: docs/james-font-audit.md in agent store.
 */
 
 const inter = Inter({
@@ -20,8 +21,8 @@ const inter = Inter({
   display: "swap",
 });
 
-const nunito = Nunito({
-  variable: "--font-nunito",
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
   subsets: ["latin"],
   display: "swap",
   weight: ["700", "800", "900"],
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-axis="vertical"
-      className={`${inter.variable} ${nunito.variable} h-full antialiased`}
+      className={`${inter.variable} ${unbounded.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

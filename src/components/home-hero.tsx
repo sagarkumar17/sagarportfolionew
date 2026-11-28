@@ -79,6 +79,7 @@ export function HomeHero({
 
     focusedRef.current = false;
     setFocused(null);
+    document.documentElement.classList.remove("hero-modal-open");
     focusTweenRef.current?.kill();
 
     const reduced = prefersReducedMotion();
@@ -129,6 +130,7 @@ export function HomeHero({
 
       focusedRef.current = true;
       setFocused(location);
+      document.documentElement.classList.add("hero-modal-open");
       focusTweenRef.current?.kill();
 
       const pins = Array.from(
@@ -378,7 +380,7 @@ export function HomeHero({
         <div
           ref={typeRef}
           className={cn(
-            "pointer-events-none relative z-30 flex h-full max-w-[42rem] flex-col justify-start px-5 pt-[max(5rem,11vh)] text-white tablet:px-10 tablet:pt-[max(5.5rem,12vh)]",
+            "pointer-events-none relative z-30 flex h-full max-w-[44rem] flex-col justify-start px-5 pt-[max(5rem,11vh)] text-white tablet:px-10 tablet:pt-[max(5.5rem,12vh)]",
             demo && "pt-12",
           )}
         >
@@ -388,28 +390,35 @@ export function HomeHero({
           >
             hey, I&apos;m {site.shortName}
           </p>
-          <h1 className="font-display text-[clamp(2.85rem,7vw,5.25rem)] font-extrabold leading-[0.96] tracking-[-0.045em] drop-shadow-[0_4px_28px_rgb(0_0_0_/0.45)]">
+          <h1 className="font-display text-[clamp(2.75rem,6.6vw,3.75rem)] font-black leading-[1.04] tracking-[-0.045em] drop-shadow-[0_4px_28px_rgb(0_0_0_/0.45)]">
             <span data-hero-line className="block">
               Designing products
             </span>
-            <span data-hero-line className="relative mt-1.5 inline-block">
+            <span data-hero-line className="relative mt-0.5 inline-block">
               people{" "}
-              <span className="relative inline-block pb-[0.12em]">
+              <span
+                className="hero-strike relative inline-block px-[0.14em]"
+                data-hero-strike
+              >
                 trust
+                {/* James-system sun blotch + hand-drawn SVG stroke across the word */}
+                <span
+                  aria-hidden
+                  className="hero-strike-sun pointer-events-none absolute inset-[0.08em_-0.04em_0.02em_-0.06em] -z-10"
+                />
                 <svg
-                  className="pointer-events-none absolute inset-x-[-6%] bottom-[0.02em] h-[0.34em] w-[112%]"
-                  viewBox="0 0 120 18"
+                  className="pointer-events-none absolute -left-[6%] top-[36%] h-[40%] w-[112%] overflow-visible"
+                  viewBox="0 0 220 30"
                   preserveAspectRatio="none"
                   aria-hidden
                 >
                   <path
                     data-hero-accent
-                    d="M2 12 C 28 4, 52 16, 78 8 S 112 14, 118 7"
+                    d="M4 18C40 8 80 22 118 12s70 8 98-4"
                     fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth="5.5"
+                    stroke="var(--hero-strike)"
+                    strokeWidth="5"
                     strokeLinecap="round"
-                    strokeLinejoin="round"
                   />
                 </svg>
               </span>
@@ -418,7 +427,7 @@ export function HomeHero({
           </h1>
           <p
             data-hero-line
-            className="mt-6 max-w-md text-[18px] font-medium leading-snug tracking-[-0.02em] text-white/82"
+            className="mt-6 max-w-md text-[17px] font-medium leading-snug tracking-[-0.02em] text-white/85"
           >
             Lead product designer. Founder of Plux Studio.
           </p>
@@ -432,11 +441,17 @@ export function HomeHero({
         <p
           ref={cueRef}
           className={cn(
-            "absolute left-1/2 z-30 -translate-x-1/2 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85 backdrop-blur-md",
+            "absolute left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/88 backdrop-blur-md",
             demo ? "bottom-4" : "bottom-[5.75rem] tablet:bottom-[6.25rem]",
             focused && "opacity-0",
           )}
         >
+          <span
+            aria-hidden
+            className="inline-flex h-3.5 w-2.5 items-start justify-center rounded-full border border-white/70 p-[2px]"
+          >
+            <span className="hero-scroll-dot h-1 w-1 rounded-full bg-white/90" />
+          </span>
           scroll to fly in
         </p>
 

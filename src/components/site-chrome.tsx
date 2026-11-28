@@ -19,8 +19,7 @@ const dockItems = [
 ] as const;
 
 /**
- * James-system chrome: top-right Plux + theme · bottom dock · SFX.
- * Theme button label = destination theme (Night when day active), matching reference.
+ * James-system chrome: warm cream dock · top theme · SFX.
  */
 export function SiteChrome() {
   const pathname = usePathname();
@@ -67,7 +66,7 @@ export function SiteChrome() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={go}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-white shadow-[0_8px_24px_rgb(0_0_0_/0.25)] backdrop-blur-xl transition-[opacity,background-color] duration-300 hover:bg-black/50"
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-white shadow-[0_8px_24px_rgb(0_0_0_/0.22)] backdrop-blur-xl transition-[opacity,background-color] duration-300 hover:bg-black/45"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
           Plux Studio
@@ -79,20 +78,13 @@ export function SiteChrome() {
             setMode(isDark ? "light" : "dark");
           }}
           className={cn(
-            "pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-2 type-small font-medium shadow-[0_8px_24px_rgb(0_0_0_/0.25)] backdrop-blur-xl transition-[opacity,background-color,border-color] duration-300",
+            "pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-2 type-small font-medium shadow-[0_8px_24px_rgb(0_0_0_/0.22)] backdrop-blur-xl transition-[opacity,background-color,border-color] duration-300",
             isDark
               ? "border-amber-300/40 bg-amber-300 text-static-black hover:bg-amber-200"
-              : "border-white/20 bg-black/35 text-white hover:bg-black/50",
+              : "border-white/25 bg-black/30 text-white hover:bg-black/45",
           )}
           aria-label={
-            isDark
-              ? "Switch to day landscape"
-              : "Switch to night landscape"
-          }
-          title={
-            isDark
-              ? "Label shows destination: Day"
-              : "Label shows destination: Night"
+            isDark ? "Switch to day landscape" : "Switch to night landscape"
           }
         >
           {isDark ? (
@@ -108,7 +100,7 @@ export function SiteChrome() {
         type="button"
         data-chrome="sfx"
         onClick={toggle}
-        className="fixed bottom-5 left-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white shadow-[0_8px_24px_rgb(0_0_0_/0.3)] backdrop-blur-xl transition-[opacity,background-color] duration-300 hover:bg-black/55 tablet:bottom-6 tablet:left-6"
+        className="fixed bottom-5 left-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white shadow-[0_8px_24px_rgb(0_0_0_/0.28)] backdrop-blur-xl transition-[opacity,background-color] duration-300 hover:bg-black/50 tablet:bottom-6 tablet:left-6"
         aria-pressed={enabled}
         aria-label={enabled ? "Mute sound" : "Enable sound"}
       >
@@ -126,18 +118,18 @@ export function SiteChrome() {
         <nav
           ref={navRef}
           aria-label="Primary"
-          className="pointer-events-auto relative flex items-center gap-0.5 rounded-full border border-white/15 bg-black/45 p-1.5 shadow-[0_12px_40px_rgb(0_0_0_/0.4)] backdrop-blur-2xl"
+          className="pointer-events-auto relative flex items-center gap-0.5 rounded-full border border-[#e8dfd2]/90 bg-[#f6ebe0]/78 p-1.5 shadow-[0_16px_48px_rgb(60_40_20_/0.28)] backdrop-blur-[24px] backdrop-saturate-150"
         >
           <span
             ref={indRef}
             aria-hidden
-            className="absolute bottom-1.5 left-0 top-1.5 rounded-full bg-white transition-[transform,width] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]"
+            className="absolute bottom-1.5 left-0 top-1.5 rounded-full bg-white shadow-[0_2px_10px_rgb(0_0_0_/0.08)] transition-[transform,width] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]"
             style={{ width: 0 }}
           />
           {dockItems.map((item) => {
             const isActive = active === item.id;
             const hideOnPhone =
-              item.id === "home" || item.id === "journey" || item.id === "about";
+              item.id === "journey" || item.id === "about";
             return (
               <Link
                 key={item.id}
@@ -145,24 +137,30 @@ export function SiteChrome() {
                 data-dock={item.id}
                 onClick={go}
                 className={cn(
-                  "relative z-10 inline-flex items-center gap-2 rounded-full px-3 py-2 type-small font-medium transition-colors duration-300 tablet:px-3.5",
+                  "relative z-10 inline-flex items-center gap-2 rounded-full px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors duration-300 tablet:px-3.5",
                   isActive
-                    ? "text-static-black"
-                    : "text-white/88 hover:text-white",
+                    ? "text-[#13233A]"
+                    : "text-[#3a4556]/88 hover:text-[#13233A]",
                   item.id === "home" && "pl-1.5 tablet:pl-2",
                 )}
               >
                 {item.id === "home" ? (
                   <span
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-accent-foreground"
+                    className="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#13233A] ring-1 ring-black/10"
                     aria-hidden
                   >
-                    SK
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/hero/character-closeup.jpg"
+                      alt=""
+                      className="h-full w-full object-cover"
+                      draggable={false}
+                    />
                   </span>
                 ) : null}
                 <span
                   className={cn(
-                    hideOnPhone && item.id !== "home" && "hidden tablet:inline",
+                    hideOnPhone && "hidden tablet:inline",
                     item.id === "home" && "hidden tablet:inline",
                   )}
                 >
@@ -177,7 +175,7 @@ export function SiteChrome() {
           <Link
             href="/contact"
             onClick={go}
-            className="relative z-10 ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#13233A] px-3.5 py-2 type-small font-semibold text-white transition-[opacity,background-color] duration-300 hover:opacity-90 dark:bg-amber-300 dark:text-static-black"
+            className="relative z-10 ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#13233A] px-3.5 py-2 text-[13px] font-semibold text-white transition-[opacity,background-color] duration-300 hover:opacity-90"
           >
             Resume
             <ArrowUpRight size={14} strokeWidth={2} />
