@@ -25,8 +25,8 @@ type HomeHeroProps = {
 };
 
 /**
- * James-system hero: dual day/night plates, markers, focus zoom + left panel.
- * Artwork is original Sagar + Whisky — not James assets.
+ * James-system hero: dual day/night Indian plates, FG character parallax,
+ * markers, focus zoom + left panel. Artwork is original Sagar + Whisky.
  */
 export function HomeHero({
   demo = false,
@@ -38,12 +38,15 @@ export function HomeHero({
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const camRef = useRef<HTMLDivElement>(null);
+  const bgParallaxRef = useRef<HTMLDivElement>(null);
+  const fgParallaxRef = useRef<HTMLDivElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLParagraphElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const focusTweenRef = useRef<gsap.core.Tween | null>(null);
   const scrollProgressRef = useRef(0);
   const focusedRef = useRef(false);
+  const parallaxRef = useRef({ x: 0, y: 0 });
 
   const [focused, setFocused] = useState<HeroLocation | null>(null);
   const [cursorHot, setCursorHot] = useState(false);
@@ -165,6 +168,51 @@ export function HomeHero({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [closeFocus]);
+
+  /** Subtle mouse parallax — translate only, no scale/blur on character. */
+  useEffect(() => {
+    const stage = stageRef.current;
+    const bg = bgParallaxRef.current;
+    const fg = fgParallaxRef.current;
+    if (!stage || !bg || !fg) return;
+    if (prefersReducedMotion()) return;
+
+    let raf = 0;
+    const maxBg = 10;
+    const maxFg = 16;
+
+    const apply = () => {
+      raf = 0;
+      const { x, y } = parallaxRef.current;
+      gsap.set(bg, { x: x * maxBg, y: y * maxBg, force3D: true });
+      gsap.set(fg, { x: x * maxFg, y: y * maxFg, force3D: true });
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (focusedRef.current) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      parallaxRef.current = {
+        x: Math.max(-1, Math.min(1, nx)),
+        y: Math.max(-1, Math.min(1, ny)),
+      };
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+
+    const onLeave = () => {
+      parallaxRef.current = { x: 0, y: 0 };
+      gsap.to([bg, fg], { x: 0, y: 0, duration: 0.6, ease: "power2.out" });
+    };
+
+    stage.addEventListener("pointermove", onMove, { passive: true });
+    stage.addEventListener("pointerleave", onLeave);
+    return () => {
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [replayKey]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -297,7 +345,7 @@ export function HomeHero({
   }, [demo, replayKey, applyCamFromScroll]);
 
   const plateClass =
-    "pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_58%] transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]";
+    "pointer-events-none absolute inset-[-4%] h-[108%] w-[108%] max-w-none object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]";
 
   return (
     <section
@@ -326,46 +374,87 @@ export function HomeHero({
         <div
           ref={camRef}
           className={cn(
-            "absolute inset-0 z-10 origin-[50%_58%] will-change-transform",
+            "absolute inset-0 z-10 origin-[50%_72%] will-change-transform",
             focused && "pointer-events-none",
           )}
           data-hero-cam
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/hero/plate-day.jpg"
-            alt=""
-            width={3840}
-            height={2160}
-            decoding="async"
-            fetchPriority="high"
-            className={cn(plateClass, isNight ? "opacity-0" : "opacity-100")}
-            draggable={false}
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/hero/plate-night.jpg"
-            alt=""
-            width={3840}
-            height={2160}
-            decoding="async"
-            fetchPriority="high"
-            className={cn(plateClass, isNight ? "opacity-100" : "opacity-0")}
-            draggable={false}
-          />
+          {/* Background plate (character inpainted out) */}
+          <div
+            ref={bgParallaxRef}
+            className="absolute inset-0 will-change-transform"
+            data-hero-bg-parallax
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/hero/plate-day-bg.jpg"
+              alt=""
+              width={3840}
+              height={2160}
+              decoding="async"
+              fetchPriority="high"
+              className={cn(plateClass, isNight ? "opacity-0" : "opacity-100")}
+              draggable={false}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/hero/plate-night-bg.jpg"
+              alt=""
+              width={3840}
+              height={2160}
+              decoding="async"
+              fetchPriority="high"
+              className={cn(plateClass, isNight ? "opacity-100" : "opacity-0")}
+              draggable={false}
+            />
+          </div>
+
+          {/* Independent Sagar + Whisky FG — translate parallax only */}
+          <div
+            ref={fgParallaxRef}
+            className="pointer-events-none absolute inset-0 z-[15] will-change-transform"
+            data-hero-fg-parallax
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/hero/character-fg.png"
+              alt=""
+              width={3840}
+              height={2160}
+              decoding="async"
+              className={cn(
+                "pointer-events-none absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]",
+                isNight ? "opacity-0" : "opacity-100",
+              )}
+              draggable={false}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/hero/character-fg-night.png"
+              alt=""
+              width={3840}
+              height={2160}
+              decoding="async"
+              className={cn(
+                "pointer-events-none absolute inset-[-3%] h-[106%] w-[106%] max-w-none object-cover object-bottom transition-opacity duration-700 ease-[cubic-bezier(.22,1,.36,1)]",
+                isNight ? "opacity-100" : "opacity-0",
+              )}
+              draggable={false}
+            />
+          </div>
 
           {/* Subtle env layers — birds / ambient shimmer */}
           <div
             aria-hidden
-            className="hero-birds pointer-events-none absolute inset-0 opacity-70"
+            className="hero-birds pointer-events-none absolute inset-0 z-20 opacity-70"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/45 via-black/12 to-transparent"
+            className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-r from-black/45 via-black/12 to-transparent"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/15"
+            className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/40 via-transparent to-black/15"
           />
 
           <HeroPins

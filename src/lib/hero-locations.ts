@@ -1,11 +1,20 @@
 /**
  * Hero landmark locations — verified from sagarkumar.work / LinkedIn / content.ts.
  * SADAD is a client engagement (testimonial), not employment — no invented dates.
+ * Coordinates tuned for Indian V4 day/night plates (Pune · Bengaluru · Hyderabad).
  */
 
 export type HeroMetric = {
   value: string;
   label: string;
+};
+
+export type HeroHighlight = {
+  /** Percent of plate width/height */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 };
 
 export type HeroLocation = {
@@ -19,13 +28,15 @@ export type HeroLocation = {
   logoSrc: string;
   logoAlt: string;
   href?: string;
-  /** Percent coords on the plate (0–100) */
+  /** Percent coords on the plate (0–100) — pin tip */
   x: number;
   y: number;
   depth: 1 | 2 | 3;
   accent?: boolean;
   /** Camera focus target (relative to plate center) */
   focus: { scale: number; x: number; y: number };
+  /** Soft architectural highlight while hovered / focused */
+  highlight?: HeroHighlight;
   metrics?: HeroMetric[];
   gallery?: string[];
   kind: "employment" | "studio" | "client" | "self";
@@ -44,11 +55,12 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/plux.png",
     logoAlt: "Plux Studio",
     href: "https://pluxstudio.in/",
-    x: 22,
-    y: 48,
+    x: 24,
+    y: 46,
     depth: 2,
     accent: true,
-    focus: { scale: 1.85, x: 18, y: 8 },
+    focus: { scale: 1.75, x: 16, y: 6 },
+    highlight: { x: 14, y: 28, w: 22, h: 34 },
     kind: "studio",
     gallery: ["/assets/about/plux-home.png"],
   },
@@ -63,10 +75,11 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/jio.svg",
     logoAlt: "Jio",
     href: "/work/jio-ai-chat",
-    x: 40,
+    x: 44,
     y: 30,
     depth: 3,
-    focus: { scale: 2.05, x: -6, y: 10 },
+    focus: { scale: 1.95, x: -4, y: 10 },
+    highlight: { x: 36, y: 16, w: 14, h: 28 },
     kind: "employment",
     metrics: [
       { value: "2.6 → 4.2", label: "CSAT" },
@@ -89,10 +102,11 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/payu.png",
     logoAlt: "PayU",
     href: "/work/payu-super-app",
-    x: 52,
-    y: 36,
+    x: 54,
+    y: 32,
     depth: 2,
-    focus: { scale: 2.0, x: -14, y: 6 },
+    focus: { scale: 1.9, x: -12, y: 8 },
+    highlight: { x: 48, y: 18, w: 12, h: 26 },
     kind: "employment",
     metrics: [{ value: "+25%", label: "Merchant retention" }],
     gallery: [
@@ -111,10 +125,11 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/infosys.svg",
     logoAlt: "Infosys",
     href: "/work",
-    x: 66,
-    y: 38,
+    x: 72,
+    y: 34,
     depth: 2,
-    focus: { scale: 1.95, x: -26, y: 6 },
+    focus: { scale: 1.85, x: -28, y: 6 },
+    highlight: { x: 64, y: 18, w: 16, h: 30 },
     kind: "employment",
     metrics: [
       { value: "+30%", label: "Engagement" },
@@ -133,27 +148,28 @@ export const HERO_LOCATIONS: HeroLocation[] = [
     logoSrc: "/assets/logos/sadad.png",
     logoAlt: "SADAD",
     href: "/contact",
-    x: 86,
-    y: 46,
+    x: 84,
+    y: 44,
     depth: 1,
-    focus: { scale: 1.9, x: -38, y: 2 },
+    focus: { scale: 1.8, x: -36, y: 2 },
+    highlight: { x: 74, y: 28, w: 18, h: 32 },
     kind: "client",
   },
   {
     id: "me",
     label: "Me",
-    years: "Bangalore",
+    years: "Bengaluru",
     role: "Lead product designer",
     headline: "hey, I'm Sagar — with Whisky",
     summary:
-      "Independent product designer and founder of Plux Studio. Based in Bangalore. Exploring select collaborations after Jio Platforms (Jan 2023 — Jul 2026).",
+      "Independent product designer and founder of Plux Studio. Based in Bengaluru. Exploring select collaborations after Jio Platforms (Jan 2023 — Jul 2026).",
     logoSrc: "",
     logoAlt: "Sagar Kumar",
     href: "/about",
-    x: 14,
-    y: 74,
+    x: 15,
+    y: 78,
     depth: 1,
-    focus: { scale: 1.55, x: 22, y: -8 },
+    focus: { scale: 1.45, x: 20, y: -10 },
     kind: "self",
     initial: "SK",
   },

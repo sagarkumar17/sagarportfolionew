@@ -11,12 +11,15 @@ type CompanyMarkerProps = {
 
 /**
  * Compact James-system company chip: logo · name · year + heartbeat pin.
+ * No job titles. No scale on hover — opacity / border / background only.
  */
 export function CompanyMarker({
   location,
   active = false,
   className,
 }: CompanyMarkerProps) {
+  const isPlux = location.id === "plux";
+
   return (
     <span
       className={cn(
@@ -28,19 +31,20 @@ export function CompanyMarker({
     >
       <span
         className={cn(
-          "inline-flex max-w-[11.5rem] items-center gap-1.5 rounded-full border bg-black/50 py-1 pl-1 pr-1.5 shadow-[0_10px_28px_rgb(0_0_0_/0.35)] backdrop-blur-md transition-[background-color,border-color,transform,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)]",
+          "inline-flex items-center gap-1.5 rounded-full border bg-black/48 py-1 pl-1 pr-1.5 shadow-[0_10px_28px_rgb(0_0_0_/0.35)] backdrop-blur-md transition-[background-color,border-color,box-shadow,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)]",
+          isPlux ? "max-w-none" : "max-w-[13.5rem]",
           active
-            ? "border-white/55 bg-black/70 -translate-y-0.5 shadow-[0_14px_36px_rgb(0_0_0_/0.45)]"
-            : "border-white/22 group-hover/pin:border-white/40 group-hover/pin:bg-black/60 group-hover/pin:-translate-y-0.5",
+            ? "border-white/60 bg-black/72 opacity-100 shadow-[0_14px_36px_rgb(0_0_0_/0.45)]"
+            : "border-white/22 opacity-[0.92] group-hover/pin:border-white/45 group-hover/pin:bg-black/62 group-hover/pin:opacity-100",
         )}
       >
-        <span className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+        <span className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/5">
           {location.logoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={location.logoSrc}
               alt=""
-              className="h-[15px] w-[15px] object-contain"
+              className="h-[17px] w-[17px] object-contain"
               draggable={false}
             />
           ) : (
@@ -49,18 +53,23 @@ export function CompanyMarker({
             </span>
           )}
         </span>
-        <span className="min-w-0 truncate text-[11px] font-semibold leading-none tracking-[-0.01em] text-white">
+        <span
+          className={cn(
+            "text-[11px] font-semibold leading-none tracking-[-0.01em] text-white",
+            isPlux ? "whitespace-nowrap" : "min-w-0 truncate",
+          )}
+        >
           {location.label}
         </span>
-        <span className="shrink-0 rounded-full bg-white/12 px-1.5 py-0.5 text-[9px] font-medium leading-none text-white/80">
+        <span className="shrink-0 rounded-full bg-white/12 px-1.5 py-0.5 text-[9px] font-medium leading-none text-white/82">
           {location.years}
         </span>
       </span>
 
       <span
         className={cn(
-          "w-px bg-white/50 transition-[height] duration-300",
-          active ? "h-7" : "h-4 group-hover/pin:h-7",
+          "w-px bg-white/50 transition-[height,opacity] duration-300",
+          active ? "h-7 opacity-100" : "h-4 opacity-80 group-hover/pin:h-6",
         )}
         aria-hidden
       />

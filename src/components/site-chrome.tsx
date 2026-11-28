@@ -118,12 +118,22 @@ export function SiteChrome() {
         <nav
           ref={navRef}
           aria-label="Primary"
-          className="pointer-events-auto relative flex items-center gap-0.5 rounded-full border border-[#e8dfd2]/90 bg-[#f6ebe0]/78 p-1.5 shadow-[0_16px_48px_rgb(60_40_20_/0.28)] backdrop-blur-[24px] backdrop-saturate-150"
+          className={cn(
+            "pointer-events-auto relative flex items-center gap-0.5 rounded-full p-1.5 shadow-[0_16px_48px_rgb(60_40_20_/0.28)] backdrop-blur-[24px] backdrop-saturate-150 transition-[background-color,border-color] duration-500",
+            isDark
+              ? "border border-white/15 bg-[#121820]/72"
+              : "border border-[#e8dfd2]/90 bg-[#f6ebe0]/78",
+          )}
         >
           <span
             ref={indRef}
             aria-hidden
-            className="absolute bottom-1.5 left-0 top-1.5 rounded-full bg-white shadow-[0_2px_10px_rgb(0_0_0_/0.08)] transition-[transform,width] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]"
+            className={cn(
+              "absolute bottom-1.5 left-0 top-1.5 rounded-full transition-[transform,width,background-color,box-shadow] duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]",
+              isDark
+                ? "bg-white/92 shadow-[0_2px_10px_rgb(0_0_0_/0.25)]"
+                : "bg-white shadow-[0_2px_10px_rgb(0_0_0_/0.08)]",
+            )}
             style={{ width: 0 }}
           />
           {dockItems.map((item) => {
@@ -140,7 +150,9 @@ export function SiteChrome() {
                   "relative z-10 inline-flex items-center gap-2 rounded-full px-3 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors duration-300 tablet:px-3.5",
                   isActive
                     ? "text-[#13233A]"
-                    : "text-[#3a4556]/88 hover:text-[#13233A]",
+                    : isDark
+                      ? "text-white/78 hover:text-white"
+                      : "text-[#3a4556]/88 hover:text-[#13233A]",
                   item.id === "home" && "pl-1.5 tablet:pl-2",
                 )}
               >
@@ -178,7 +190,11 @@ export function SiteChrome() {
             className="relative z-10 ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-[#13233A] px-3.5 py-2 text-[13px] font-semibold text-white transition-[opacity,background-color] duration-300 hover:opacity-90"
           >
             Resume
-            <ArrowUpRight size={14} strokeWidth={2} />
+            <ArrowUpRight
+              size={14}
+              strokeWidth={2}
+              className="text-[#f5c542]"
+            />
           </Link>
         </nav>
       </div>
