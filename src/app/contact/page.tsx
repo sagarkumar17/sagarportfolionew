@@ -19,11 +19,11 @@ export default function ContactPage() {
           <div>
             <p className="type-label text-text-secondary">Contact</p>
             <h1 className="type-display mt-3 max-w-xl text-text-primary">
-              Let&apos;s connect
+              Let&apos;s make something clear
             </h1>
             <p className="type-body-lg mt-6 max-w-lg text-text-secondary">
-              Have a brand, website, or product idea in mind? Share a few details
-              — {contactDetails.response}
+              Open to product collaborations and studio partnerships. Share a
+              few details — {contactDetails.response}
             </p>
 
             <ul className="mt-12 space-y-8">

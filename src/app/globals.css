@@ -1,22 +1,75 @@
 @import "tailwindcss";
 
-/* ─── Light (default) — Maël Blanc surfaces + Plux accent ─── */
+/*
+  Design tokens — see DESIGN_SYSTEM.md
+  Day / Night page surfaces + theme-invariant modal tokens.
+*/
 :root {
-  --surface-primary: #efefef;
+  /* Surfaces */
+  --surface-primary: #f3f4f6;
   --surface-secondary: #ffffff;
-  --surface-inverse: #111111;
-  --surface-inverse-hover: #333333;
-  --text-primary: #111111;
-  --text-secondary: #8a8a8a;
+  --surface-inverse: #17243a;
+  --surface-inverse-hover: #243552;
+  --text-primary: #17243a;
+  --text-secondary: #64748b;
   --text-inverse: #ffffff;
   --accent: #dc1618;
   --accent-foreground: #ffffff;
-  --border-default: #d4d4d4;
-  --border-strong: #111111;
+  --border-default: #e5e7eb;
+  --border-strong: #17243a;
   --static-white: #ffffff;
   --static-black: #111111;
 
-  /* Aliases used across existing markup */
+  /* Hero / chrome */
+  --hero-strike: #ffa726;
+  --chip-glass: rgb(15 23 42 / 0.72);
+  --nav-glass: rgb(246 235 224 / 0.78);
+  --nav-glass-border: rgb(232 223 210 / 0.9);
+  --nav-dock-text: rgb(58 69 86 / 0.88);
+  --nav-dock-text-active: #17243a;
+
+  /* Modal — pure white in BOTH themes */
+  --modal-bg: #ffffff;
+  --modal-text: #17243a;
+  --modal-text-secondary: #64748b;
+  --modal-border: #e5e7eb;
+  --modal-metric: #f3f4f6;
+  --modal-cta: #17243a;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation / blur */
+  --shadow-dock: 0 16px 48px rgb(60 40 20 / 0.28);
+  --shadow-modal: 0 28px 80px rgb(23 36 58 / 0.22);
+  --blur-glass: 24px;
+
+  /* Motion */
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-theme: 1.5s;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: ease-in-out;
+
+  /* Layout */
+  --container-max: 72rem;
+
+  /* Aliases */
   --background: var(--surface-secondary);
   --foreground: var(--text-primary);
   --ink: var(--text-primary);
@@ -28,21 +81,35 @@
   --ground-strong: var(--border-default);
 }
 
-/* ─── Dark ─── */
 .dark {
-  --surface-primary: #0f0f0e;
-  --surface-secondary: #1a1917;
-  --surface-inverse: #f0ede6;
-  --surface-inverse-hover: #faf8f4;
-  --text-primary: #f0ede6;
-  --text-secondary: #8f8a82;
-  --text-inverse: #0f0f0e;
+  --surface-primary: #0b1220;
+  --surface-secondary: #0f172a;
+  --surface-inverse: #ffffff;
+  --surface-inverse-hover: #f8fafc;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-inverse: #0b1220;
   --accent: #dc1618;
   --accent-foreground: #ffffff;
-  --border-default: rgb(240 237 230 / 0.14);
-  --border-strong: #f0ede6;
+  --border-default: rgb(148 163 184 / 0.18);
+  --border-strong: #ffffff;
   --static-white: #ffffff;
   --static-black: #111111;
+
+  --nav-glass: rgb(18 24 32 / 0.72);
+  --nav-glass-border: rgb(255 255 255 / 0.15);
+  --nav-dock-text: rgb(255 255 255 / 0.78);
+  --nav-dock-text-active: #17243a;
+  --chip-glass: rgb(15 23 42 / 0.78);
+  --shadow-dock: 0 16px 48px rgb(0 0 0 / 0.45);
+
+  /* Modal stays pure white */
+  --modal-bg: #ffffff;
+  --modal-text: #17243a;
+  --modal-text-secondary: #64748b;
+  --modal-border: #e5e7eb;
+  --modal-metric: #f3f4f6;
+  --modal-cta: #17243a;
 
   --background: var(--surface-secondary);
   --foreground: var(--text-primary);
@@ -56,8 +123,8 @@
 }
 
 @theme inline {
-  --breakpoint-tablet: 50.625rem; /* 810px — Maël Blanc tablet */
-  --breakpoint-desktop: 75rem; /* 1200px — Maël Blanc desktop */
+  --breakpoint-tablet: 50.625rem;
+  --breakpoint-desktop: 75rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-ink: var(--ink);
@@ -80,13 +147,18 @@
   --color-border-strong: var(--border-strong);
   --color-static-white: var(--static-white);
   --color-static-black: var(--static-black);
+  --color-modal-bg: var(--modal-bg);
+  --color-modal-text: var(--modal-text);
+  --color-modal-text-secondary: var(--modal-text-secondary);
+  --color-modal-border: var(--modal-border);
+  --color-modal-metric: var(--modal-metric);
+  --color-modal-cta: var(--modal-cta);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-inter), ui-sans-serif,
     system-ui, sans-serif;
   --hero-strike: #ffa726;
 }
-
 .font-display {
   font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif,
     system-ui, sans-serif;
@@ -280,11 +352,12 @@ body {
   Fluid clamps keep hierarchy strong between breakpoints.
 */
 .type-display {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 0.98;
-  font-size: clamp(3rem, 9.5vw, 7.5rem); /* 48 → 120 */
+  font-family: var(--font-unbounded), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
   font-optical-sizing: auto;
 }
 
@@ -340,7 +413,7 @@ body {
 /* Exact tablet / desktop locks (Maël breakpoints) */
 @media (min-width: 810px) and (max-width: 1199px) {
   .type-display {
-    font-size: 72px;
+    font-size: 3.5rem; /* Unbounded display */
   }
   .type-h2 {
     font-size: 42px;
@@ -358,7 +431,7 @@ body {
 
 @media (min-width: 1200px) {
   .type-display {
-    font-size: 120px;
+    font-size: 4.5rem;
   }
   .type-h2 {
     font-size: 64px;

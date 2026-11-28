@@ -37,15 +37,11 @@ const PLATE_FRAME = "absolute inset-0 h-full w-full max-w-none";
 const PLATE_IMG =
   "hero-plate-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[18%_100%]";
 
-const PLATE_DAY = "/assets/hero/day-master.png";
-const PLATE_NIGHT = "/assets/hero/night-master.png";
+/** Local repo masters — Sagar + Whisky are baked into the plates. */
+const PLATE_DAY = "/assets/hero/day-master.jpg";
+const PLATE_NIGHT = "/assets/hero/night-master.jpg";
 
-const PLATE_ASSETS = [
-  PLATE_DAY,
-  PLATE_NIGHT,
-  "/assets/hero/character-fg.png",
-  "/assets/hero/character-fg-night.png",
-] as const;
+const PLATE_ASSETS = [PLATE_DAY, PLATE_NIGHT] as const;
 
 /**
  * James-system hero: dual day/night Indian plates, fixed cinematic camera,
@@ -62,7 +58,6 @@ export function HomeHero({
   const stageRef = useRef<HTMLDivElement>(null);
   const camRef = useRef<HTMLDivElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
-  const fgLayerRef = useRef<HTMLDivElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLParagraphElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
@@ -434,8 +429,8 @@ export function HomeHero({
               <img
                 src={PLATE_DAY}
                 alt=""
-                width={3840}
-                height={2160}
+                width={1024}
+                height={576}
                 decoding="async"
                 fetchPriority="high"
                 className={cn(PLATE_IMG, "opacity-100")}
@@ -446,8 +441,8 @@ export function HomeHero({
               <img
                 src={PLATE_NIGHT}
                 alt=""
-                width={3840}
-                height={2160}
+                width={1024}
+                height={576}
                 decoding="async"
                 fetchPriority="high"
                 className={cn(
@@ -465,42 +460,6 @@ export function HomeHero({
                 hoveredId={hovered?.id ?? null}
                 onSelect={openFocus}
                 onHover={handleHover}
-              />
-            </div>
-          </div>
-
-          {/* Sagar + Whisky FG — same plate frame, stationary with BG */}
-          <div
-            ref={fgLayerRef}
-            className="pointer-events-none absolute inset-0 z-[15]"
-            data-hero-fg-layer
-          >
-            <div className={PLATE_FRAME}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/hero/character-fg.png"
-                alt=""
-                width={3840}
-                height={2160}
-                decoding="async"
-                className={cn(PLATE_IMG, "opacity-100")}
-                draggable={false}
-                data-hero-fg="day"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/hero/character-fg-night.png"
-                alt=""
-                width={3840}
-                height={2160}
-                decoding="async"
-                className={cn(
-                  PLATE_IMG,
-                  "hero-plate-fade z-[1]",
-                  isNight ? "opacity-100" : "opacity-0",
-                )}
-                draggable={false}
-                data-hero-fg="night"
               />
             </div>
           </div>
