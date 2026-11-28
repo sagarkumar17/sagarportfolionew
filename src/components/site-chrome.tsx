@@ -29,6 +29,7 @@ export function SiteChrome() {
   const navRef = useRef<HTMLElement>(null);
   const indRef = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState("home");
+  const [themeTip, setThemeTip] = useState(false);
 
   useEffect(() => {
     const match = dockItems.find(
@@ -73,6 +74,21 @@ export function SiteChrome() {
         </a>
         <button
           type="button"
+          data-chrome="theme-cta"
+          onMouseEnter={() => {
+            // Fine-pointer hover only — touch UAs typically report hover:none
+            if (
+              typeof window !== "undefined" &&
+              window.matchMedia("(hover: hover) and (pointer: fine)").matches
+            ) {
+              setThemeTip(true);
+            }
+          }}
+          onMouseLeave={() => setThemeTip(false)}
+          onFocus={(e) => {
+            if (e.currentTarget.matches(":focus-visible")) setThemeTip(true);
+          }}
+          onBlur={() => setThemeTip(false)}
           onClick={() => {
             // Theme first — plates stay dual-mounted; preload only avoids hitch, never blocks.
             setMode(isDark ? "light" : "dark");
@@ -83,21 +99,30 @@ export function SiteChrome() {
             }
           }}
           className={cn(
-            "pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-2 type-small font-medium shadow-[0_8px_24px_rgb(0_0_0_/0.22)] backdrop-blur-xl transition-[opacity,background-color,border-color] duration-300",
+            "theme-cta pointer-events-auto relative inline-flex items-center gap-2 rounded-full border px-3.5 py-2 type-small font-medium shadow-[0_8px_24px_rgb(0_0_0_/0.22)] backdrop-blur-xl transition-[opacity,background-color,border-color] duration-300",
             isDark
               ? "border-amber-300/40 bg-amber-300 text-static-black hover:bg-amber-200"
               : "border-white/25 bg-black/30 text-white hover:bg-black/45",
           )}
           aria-label={
-            isDark ? "Switch to day landscape" : "Switch to night landscape"
+            isDark ? "Switch to Day mode" : "Switch to Night mode"
           }
         >
-          {isDark ? (
-            <Sun size={14} strokeWidth={1.75} />
-          ) : (
-            <Moon size={14} strokeWidth={1.75} />
-          )}
-          <span className="hidden sm:inline">{isDark ? "Day" : "Night"}</span>
+          <span className="relative z-[1] inline-flex items-center gap-2">
+            {isDark ? (
+              <Sun size={14} strokeWidth={1.75} />
+            ) : (
+              <Moon size={14} strokeWidth={1.75} />
+            )}
+            <span className="hidden sm:inline">{isDark ? "Day" : "Night"}</span>
+          </span>
+          {/* James-style hover tip — pointer-events none so clicks still toggle */}
+          <span
+            className={cn("theme-cta-tip", themeTip && "is-visible")}
+            aria-hidden="true"
+          >
+            Theme
+          </span>
         </button>
       </div>
 
